@@ -1,0 +1,76 @@
+import { Navigate, Route, Routes } from 'react-router-dom'
+import LoadingScreen from '../components/common/LoadingScreen'
+import { useAuth } from '../context/AuthContext'
+import AdminLayout from '../layouts/AdminLayout'
+import AuthLayout from '../layouts/AuthLayout'
+import EmployeeLayout from '../layouts/EmployeeLayout'
+import ManagerLayout from '../layouts/ManagerLayout'
+import AdminDashboard from '../pages/admin/AdminDashboard'
+import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage'
+import LoginPage from '../pages/auth/LoginPage'
+import ResetPasswordPage from '../pages/auth/ResetPasswordPage'
+import ChangePasswordPage from '../pages/common/ChangePasswordPage'
+import NotFoundPage from '../pages/common/NotFoundPage'
+import ProfilePage from '../pages/common/ProfilePage'
+import UnauthorizedPage from '../pages/common/UnauthorizedPage'
+import EmployeeDashboard from '../pages/employee/EmployeeDashboard'
+import ManagerDashboard from '../pages/manager/ManagerDashboard'
+import { homePathFor, ROLES } from '../utils/roles'
+import { ProtectedRoute, PublicOnlyRoute } from './ProtectedRoute'
+
+function RootRedirect() {
+  const { user, loading } = useAuth()
+  if (loading) return <LoadingScreen />
+  return <Navigate to={user ? homePathFor(user.role) : '/login'} replace />
+}
+
+export default function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/" element={<RootRedirect />} />
+
+      {/* Public pages */}
+      <Route element={<AuthLayout />}>
+        <Route element={<PublicOnlyRoute />}>
+          <Route path="/login" element={<LoginPage />} />
+        </Route>
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+      </Route>
+      <Route path="/unauthorized" element={<UnauthorizedPage />} />
+      <Route path="/not-found" element={<NotFoundPage />} />
+
+      {/* Employee area */}
+      <Route element={<ProtectedRoute allowedRoles={[ROLES.EMPLOYEE]} />}>
+        <Route path="/employee" element={<EmployeeLayout />}>
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<EmployeeDashboard />} />
+          <Route path="profile" element={<ProfilePage />} />
+          <Route path="change-password" element={<ChangePasswordPage />} />
+        </Route>
+      </Route>
+
+      {/* Manager area */}
+      <Route element={<ProtectedRoute allowedRoles={[ROLES.MANAGER]} />}>
+        <Route path="/manager" element={<ManagerLayout />}>
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<ManagerDashboard />} />
+          <Route path="profile" element={<ProfilePage />} />
+          <Route path="change-password" element={<ChangePasswordPage />} />
+        </Route>
+      </Route>
+
+      {/* HR admin area */}
+      <Route element={<ProtectedRoute allowedRoles={[ROLES.HR_ADMIN]} />}>
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<AdminDashboard />} />
+          <Route path="profile" element={<ProfilePage />} />
+          <Route path="change-password" element={<ChangePasswordPage />} />
+        </Route>
+      </Route>
+
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
+  )
+}
