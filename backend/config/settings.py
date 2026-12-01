@@ -1,8 +1,8 @@
 """
 Django settings for the Employee Leave Management System (ELMS).
 
-Sensitive values (secret key, DB password) come from backend/.env,
-so they never appear in the code or on GitHub.
+Sensitive values (secret key, DB password, email credentials) come from
+backend/.env, so they never appear in the code or on GitHub.
 """
 import os
 from datetime import timedelta
@@ -87,7 +87,8 @@ DATABASES = {
     }
 }
 
-AUTH_USER_MODEL = "accounts.User" 
+# ---- Custom user model (must be set before the first migration) ----
+AUTH_USER_MODEL = "accounts.User"
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -109,8 +110,9 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # ---- Django REST Framework ----
 REST_FRAMEWORK = {
+    # Reads the JWT from an HttpOnly cookie and enforces CSRF (see accounts/authentication.py)
     "DEFAULT_AUTHENTICATION_CLASSES": (
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "accounts.authentication.CookieJWTAuthentication",
     ),
     # Secure by default: every endpoint needs a logged-in user
     # unless we explicitly say otherwise (e.g. the login endpoint).
@@ -124,6 +126,12 @@ REST_FRAMEWORK = {
     ),
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 10,
+    # Rate limits (per IP address), used by accounts/throttles.py
+    "DEFAULT_THROTTLE_RATES": {
+        "login": "10/min",
+        "password_reset": "5/hour",
+        "password_reset_confirm": "20/hour",
+    },
 }
 
 # ---- JWT ----
@@ -135,9 +143,36 @@ SIMPLE_JWT = {
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
 
-# ---- CORS: which frontend addresses may call this API ----
+# ---- Auth cookies ----
+AUTH_COOKIE_ACCESS = "elms_access"
+AUTH_COOKIE_REFRESH = "elms_refresh"
+# The refresh cookie is only sent to the auth endpoints, never to normal API calls.
+AUTH_COOKIE_REFRESH_PATH = "/api/v1/auth/"
+AUTH_COOKIE_SAMESITE = "Lax"
+# True in production (HTTPS only). Set AUTH_COOKIE_SECURE=False in .env for local http://localhost.
+AUTH_COOKIE_SECURE = os.getenv("AUTH_COOKIE_SECURE", "False" if DEBUG else "True") == "True"
+
+# ---- CORS and CSRF: which frontend addresses may call this API ----
 CORS_ALLOWED_ORIGINS = [
     o.strip()
     for o in os.getenv("CORS_ALLOWED_ORIGINS", "http://localhost:5173").split(",")
     if o.strip()
 ]
+CORS_ALLOW_CREDENTIALS = True  # allow the browser to send cookies to the API
+CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
+CSRF_COOKIE_SECURE = AUTH_COOKIE_SECURE
+CSRF_COOKIE_SAMESITE = AUTH_COOKIE_SAMESITE
+# CSRF_COOKIE_HTTPONLY must stay False: the frontend has to read it to copy it into a header.
+
+# ---- Password reset by email ----
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")
+PASSWORD_RESET_TOKEN_MINUTES = int(os.getenv("PASSWORD_RESET_TOKEN_MINUTES", "20"))
+PASSWORD_RESET_MAX_PER_HOUR = int(os.getenv("PASSWORD_RESET_MAX_PER_HOUR", "3"))
+
+EMAIL_BACKEND = os.getenv("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
+EMAIL_HOST = os.getenv("EMAIL_HOST", "")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True") == "True"
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "ELMS <no-reply@example.com>")
