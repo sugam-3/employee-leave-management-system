@@ -87,8 +87,7 @@ DATABASES = {
     }
 }
 
-# NOTE: AUTH_USER_MODEL = "accounts.User" is added at the start of Phase 2,
-# right after we create the custom User model and BEFORE the first migrate.
+AUTH_USER_MODEL = "accounts.User" 
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
