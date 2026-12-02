@@ -6,6 +6,9 @@ import AuthLayout from '../layouts/AuthLayout'
 import EmployeeLayout from '../layouts/EmployeeLayout'
 import ManagerLayout from '../layouts/ManagerLayout'
 import AdminDashboard from '../pages/admin/AdminDashboard'
+import DepartmentsPage from '../pages/admin/DepartmentsPage'
+import EmployeeFormPage from '../pages/admin/EmployeeFormPage'
+import EmployeesPage from '../pages/admin/EmployeesPage'
 import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage'
 import LoginPage from '../pages/auth/LoginPage'
 import ResetPasswordPage from '../pages/auth/ResetPasswordPage'
@@ -15,6 +18,7 @@ import ProfilePage from '../pages/common/ProfilePage'
 import UnauthorizedPage from '../pages/common/UnauthorizedPage'
 import EmployeeDashboard from '../pages/employee/EmployeeDashboard'
 import ManagerDashboard from '../pages/manager/ManagerDashboard'
+import TeamPage from '../pages/manager/TeamPage'
 import { homePathFor, ROLES } from '../utils/roles'
 import { ProtectedRoute, PublicOnlyRoute } from './ProtectedRoute'
 
@@ -55,6 +59,7 @@ export default function AppRoutes() {
         <Route path="/manager" element={<ManagerLayout />}>
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={<ManagerDashboard />} />
+          <Route path="team" element={<TeamPage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="change-password" element={<ChangePasswordPage />} />
         </Route>
@@ -65,6 +70,10 @@ export default function AppRoutes() {
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={<AdminDashboard />} />
+          <Route path="employees" element={<EmployeesPage />} />
+          <Route path="employees/create" element={<EmployeeFormPage />} />
+          <Route path="employees/:id" element={<EmployeeFormPage />} />
+          <Route path="departments" element={<DepartmentsPage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="change-password" element={<ChangePasswordPage />} />
         </Route>

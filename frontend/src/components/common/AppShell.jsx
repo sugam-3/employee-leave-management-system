@@ -9,6 +9,19 @@ const PAGE_TITLES = {
   dashboard: 'Dashboard',
   profile: 'My Profile',
   'change-password': 'Change Password',
+  employees: 'Employees',
+  create: 'Add Employee',
+  departments: 'Departments',
+  team: 'My Team',
+}
+
+function pageTitle(pathname) {
+  const parts = pathname.split('/').filter(Boolean)
+  const last = parts[parts.length - 1]
+  if (/^\d+$/.test(last)) {
+    return parts[parts.length - 2] === 'employees' ? 'Employee Details' : 'Details'
+  }
+  return PAGE_TITLES[last] || 'ELMS'
 }
 
 function initialsOf(name) {
@@ -28,8 +41,7 @@ export default function AppShell({ navItems, portalName }) {
   const [menuOpen, setMenuOpen] = useState(false)
 
   const base = `/${pathname.split('/')[1]}` // /employee, /manager or /admin
-  const segment = pathname.split('/').filter(Boolean).pop()
-  const title = PAGE_TITLES[segment] || 'ELMS'
+  const title = pageTitle(pathname)
   const displayName = user.employee?.full_name || user.email
   const initials = initialsOf(displayName)
 
