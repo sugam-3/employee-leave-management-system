@@ -3,26 +3,8 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { CalendarCheck2, ChevronDown, KeyRound, LogOut, Menu, UserRound, X } from 'lucide-react'
 import { toast } from 'react-toastify'
 import { useAuth } from '../../context/AuthContext'
+import { pageTitle } from '../../utils/pageTitles'
 import { ROLE_LABELS } from '../../utils/roles'
-
-const PAGE_TITLES = {
-  dashboard: 'Dashboard',
-  profile: 'My Profile',
-  'change-password': 'Change Password',
-  employees: 'Employees',
-  create: 'Add Employee',
-  departments: 'Departments',
-  team: 'My Team',
-}
-
-function pageTitle(pathname) {
-  const parts = pathname.split('/').filter(Boolean)
-  const last = parts[parts.length - 1]
-  if (/^\d+$/.test(last)) {
-    return parts[parts.length - 2] === 'employees' ? 'Employee Details' : 'Details'
-  }
-  return PAGE_TITLES[last] || 'ELMS'
-}
 
 function initialsOf(name) {
   return name

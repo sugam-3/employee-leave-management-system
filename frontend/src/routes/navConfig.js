@@ -1,14 +1,37 @@
-import { Building2, KeyRound, LayoutDashboard, UserRound, Users } from 'lucide-react'
+import {
+  Building2,
+  CalendarPlus,
+  ClipboardList,
+  FileText,
+  KeyRound,
+  LayoutDashboard,
+  Scale,
+  Settings,
+  Tags,
+  UserRound,
+  Users,
+  Wallet,
+} from 'lucide-react'
 
 const dashboard = (base) => ({ label: 'Dashboard', to: `${base}/dashboard`, icon: LayoutDashboard })
 const profile = (base) => ({ label: 'My Profile', to: `${base}/profile`, icon: UserRound })
 const password = (base) => ({ label: 'Change Password', to: `${base}/change-password`, icon: KeyRound })
 
-export const employeeNav = [dashboard('/employee'), profile('/employee'), password('/employee')]
+export const employeeNav = [
+  dashboard('/employee'),
+  { label: 'Apply for Leave', to: '/employee/apply-leave', icon: CalendarPlus },
+  { label: 'My Applications', to: '/employee/applications', icon: FileText },
+  { label: 'Leave Balance', to: '/employee/leave-balance', icon: Wallet },
+  profile('/employee'),
+  password('/employee'),
+]
 
 export const managerNav = [
   dashboard('/manager'),
   { label: 'My Team', to: '/manager/team', icon: Users },
+  { label: 'Apply for Leave', to: '/manager/apply-leave', icon: CalendarPlus },
+  { label: 'My Applications', to: '/manager/my-applications', icon: FileText },
+  { label: 'My Leave Balance', to: '/manager/leave-balance', icon: Wallet },
   profile('/manager'),
   password('/manager'),
 ]
@@ -17,6 +40,13 @@ export const adminNav = [
   dashboard('/admin'),
   { label: 'Employees', to: '/admin/employees', icon: Users },
   { label: 'Departments', to: '/admin/departments', icon: Building2 },
+  { label: 'Leave Types', to: '/admin/leave-types', icon: Tags },
+  { label: 'Leave Balances', to: '/admin/leave-balances', icon: Scale },
+  { label: 'All Applications', to: '/admin/applications', icon: ClipboardList },
+  { label: 'Settings', to: '/admin/settings', icon: Settings },
+  { label: 'Apply for Leave', to: '/admin/apply-leave', icon: CalendarPlus },
+  { label: 'My Applications', to: '/admin/my-applications', icon: FileText },
+  { label: 'My Leave Balance', to: '/admin/leave-balance', icon: Wallet },
   profile('/admin'),
   password('/admin'),
 ]

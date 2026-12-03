@@ -6,13 +6,21 @@ import AuthLayout from '../layouts/AuthLayout'
 import EmployeeLayout from '../layouts/EmployeeLayout'
 import ManagerLayout from '../layouts/ManagerLayout'
 import AdminDashboard from '../pages/admin/AdminDashboard'
+import AllApplicationsPage from '../pages/admin/AllApplicationsPage'
 import DepartmentsPage from '../pages/admin/DepartmentsPage'
 import EmployeeFormPage from '../pages/admin/EmployeeFormPage'
 import EmployeesPage from '../pages/admin/EmployeesPage'
+import LeaveBalancesPage from '../pages/admin/LeaveBalancesPage'
+import LeaveTypesPage from '../pages/admin/LeaveTypesPage'
+import SettingsPage from '../pages/admin/SettingsPage'
 import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage'
 import LoginPage from '../pages/auth/LoginPage'
 import ResetPasswordPage from '../pages/auth/ResetPasswordPage'
+import ApplicationDetailPage from '../pages/common/ApplicationDetailPage'
+import ApplyLeavePage from '../pages/common/ApplyLeavePage'
 import ChangePasswordPage from '../pages/common/ChangePasswordPage'
+import MyApplicationsPage from '../pages/common/MyApplicationsPage'
+import MyBalancePage from '../pages/common/MyBalancePage'
 import NotFoundPage from '../pages/common/NotFoundPage'
 import ProfilePage from '../pages/common/ProfilePage'
 import UnauthorizedPage from '../pages/common/UnauthorizedPage'
@@ -49,6 +57,10 @@ export default function AppRoutes() {
         <Route path="/employee" element={<EmployeeLayout />}>
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={<EmployeeDashboard />} />
+          <Route path="apply-leave" element={<ApplyLeavePage />} />
+          <Route path="applications" element={<MyApplicationsPage />} />
+          <Route path="applications/:id" element={<ApplicationDetailPage />} />
+          <Route path="leave-balance" element={<MyBalancePage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="change-password" element={<ChangePasswordPage />} />
         </Route>
@@ -60,6 +72,10 @@ export default function AppRoutes() {
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={<ManagerDashboard />} />
           <Route path="team" element={<TeamPage />} />
+          <Route path="apply-leave" element={<ApplyLeavePage />} />
+          <Route path="my-applications" element={<MyApplicationsPage />} />
+          <Route path="my-applications/:id" element={<ApplicationDetailPage />} />
+          <Route path="leave-balance" element={<MyBalancePage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="change-password" element={<ChangePasswordPage />} />
         </Route>
@@ -74,6 +90,18 @@ export default function AppRoutes() {
           <Route path="employees/create" element={<EmployeeFormPage />} />
           <Route path="employees/:id" element={<EmployeeFormPage />} />
           <Route path="departments" element={<DepartmentsPage />} />
+          <Route path="leave-types" element={<LeaveTypesPage />} />
+          <Route path="leave-balances" element={<LeaveBalancesPage />} />
+          <Route path="applications" element={<AllApplicationsPage />} />
+          <Route
+            path="applications/:id"
+            element={<ApplicationDetailPage backTo="/admin/applications" backLabel="Back to all applications" />}
+          />
+          <Route path="settings" element={<SettingsPage />} />
+          <Route path="apply-leave" element={<ApplyLeavePage />} />
+          <Route path="my-applications" element={<MyApplicationsPage />} />
+          <Route path="my-applications/:id" element={<ApplicationDetailPage />} />
+          <Route path="leave-balance" element={<MyBalancePage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="change-password" element={<ChangePasswordPage />} />
         </Route>
