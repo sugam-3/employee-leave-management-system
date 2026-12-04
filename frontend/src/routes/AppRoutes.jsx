@@ -18,10 +18,13 @@ import LoginPage from '../pages/auth/LoginPage'
 import ResetPasswordPage from '../pages/auth/ResetPasswordPage'
 import ApplicationDetailPage from '../pages/common/ApplicationDetailPage'
 import ApplyLeavePage from '../pages/common/ApplyLeavePage'
+import ApprovalDetailPage from '../pages/common/ApprovalDetailPage'
+import ApprovalHistoryPage from '../pages/common/ApprovalHistoryPage'
 import ChangePasswordPage from '../pages/common/ChangePasswordPage'
 import MyApplicationsPage from '../pages/common/MyApplicationsPage'
 import MyBalancePage from '../pages/common/MyBalancePage'
 import NotFoundPage from '../pages/common/NotFoundPage'
+import PendingApprovalsPage from '../pages/common/PendingApprovalsPage'
 import ProfilePage from '../pages/common/ProfilePage'
 import UnauthorizedPage from '../pages/common/UnauthorizedPage'
 import EmployeeDashboard from '../pages/employee/EmployeeDashboard'
@@ -72,6 +75,9 @@ export default function AppRoutes() {
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={<ManagerDashboard />} />
           <Route path="team" element={<TeamPage />} />
+          <Route path="pending-approvals" element={<PendingApprovalsPage />} />
+          <Route path="approvals/:id" element={<ApprovalDetailPage />} />
+          <Route path="approval-history" element={<ApprovalHistoryPage />} />
           <Route path="apply-leave" element={<ApplyLeavePage />} />
           <Route path="my-applications" element={<MyApplicationsPage />} />
           <Route path="my-applications/:id" element={<ApplicationDetailPage />} />
@@ -97,6 +103,9 @@ export default function AppRoutes() {
             path="applications/:id"
             element={<ApplicationDetailPage backTo="/admin/applications" backLabel="Back to all applications" />}
           />
+          <Route path="pending-approvals" element={<PendingApprovalsPage />} />
+          <Route path="approvals/:id" element={<ApprovalDetailPage />} />
+          <Route path="approval-history" element={<ApprovalHistoryPage />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="apply-leave" element={<ApplyLeavePage />} />
           <Route path="my-applications" element={<MyApplicationsPage />} />

@@ -1,29 +1,22 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, Download, Loader2 } from 'lucide-react'
+import { ArrowLeft, Loader2 } from 'lucide-react'
 import { toast } from 'react-toastify'
 import Button from '../../components/common/Button'
 import EmptyState from '../../components/common/EmptyState'
 import Modal from '../../components/common/Modal'
 import StatusBadge from '../../components/common/StatusBadge'
+import ApplicationDetails from '../../components/leave/ApplicationDetails'
+import HistoryTimeline from '../../components/leave/HistoryTimeline'
 import { useAuth } from '../../context/AuthContext'
 import useApiQuery from '../../hooks/useApiQuery'
 import { cancelApplication, downloadAttachment, getApplication } from '../../services/leaveService'
 import { getErrorMessage } from '../../utils/errors'
-import { formatDate, formatDateTime, formatDays } from '../../utils/formatters'
-import { ACTION_LABELS, leavePaths } from '../../utils/leave'
+import { formatDateTime } from '../../utils/formatters'
+import { leavePaths } from '../../utils/leave'
 
 async function fetchApplication({ id }) {
   return getApplication(id)
-}
-
-function Detail({ label, children }) {
-  return (
-    <div className="rounded-xl bg-slate-50 p-4">
-      <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</dt>
-      <dd className="mt-1 font-medium text-slate-900">{children}</dd>
-    </div>
-  )
 }
 
 export default function ApplicationDetailPage({ backTo, backLabel = 'Back to my applications' }) {
@@ -38,7 +31,10 @@ export default function ApplicationDetailPage({ backTo, backLabel = 'Back to my 
   const [downloading, setDownloading] = useState(false)
 
   const backLink = (
-    <Link to={backTo ?? paths.list} className="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-primary">
+    <Link
+      to={backTo ?? paths.list}
+      className="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-primary"
+    >
       <ArrowLeft size={16} /> {backLabel}
     </Link>
   )
@@ -56,7 +52,10 @@ export default function ApplicationDetailPage({ backTo, backLabel = 'Back to my 
       <div>
         {backLink}
         <div className="rounded-2xl bg-white shadow-sm">
-          <EmptyState title="Could not open this application" message={error || 'It may not exist, or you may not have access to it.'}>
+          <EmptyState
+            title="Could not open this application"
+            message={error || 'It may not exist, or you may not have access to it.'}
+          >
             <Button variant="secondary" onClick={reload}>
               Try again
             </Button>
@@ -119,62 +118,10 @@ export default function ApplicationDetailPage({ backTo, backLabel = 'Back to my 
             </div>
           </div>
 
-          <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <Detail label="Employee">
-              {application.employee.full_name}
-              <span className="block text-xs font-normal text-slate-500">
-                {application.employee.employee_code} · {application.employee.department}
-              </span>
-            </Detail>
-            <Detail label="Start date">{formatDate(application.start_date)}</Detail>
-            <Detail label="End date">{formatDate(application.end_date)}</Detail>
-            <Detail label="Working days">{formatDays(application.total_days)}</Detail>
-            <Detail label="Paid">{application.leave_type.is_paid ? 'Paid leave' : 'Unpaid leave'}</Detail>
-            <Detail label="Supporting document">
-              {application.has_attachment ? (
-                <Button variant="secondary" onClick={handleDownload} loading={downloading}>
-                  <Download size={14} /> Download
-                </Button>
-              ) : (
-                'None'
-              )}
-            </Detail>
-          </dl>
-
-          <div className="mt-4 rounded-xl bg-slate-50 p-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Reason</p>
-            <p className="mt-1 whitespace-pre-wrap text-slate-900">{application.reason}</p>
-          </div>
-
-          {application.reviewed_by && (
-            <div className="mt-4 rounded-xl bg-slate-50 p-4">
-              <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Review</p>
-              <p className="mt-1 text-slate-900">
-                {application.reviewed_by} · {formatDateTime(application.reviewed_at)}
-              </p>
-              {application.reviewer_comment && (
-                <p className="mt-1 whitespace-pre-wrap text-slate-600">“{application.reviewer_comment}”</p>
-              )}
-            </div>
-          )}
+          <ApplicationDetails application={application} onDownload={handleDownload} downloading={downloading} />
         </div>
 
-        <div className="rounded-2xl bg-white p-6 shadow-sm">
-          <h3 className="font-semibold text-slate-900">History</h3>
-          <ol className="mt-4 space-y-4 border-l border-slate-200 pl-5">
-            {application.history.map((entry) => (
-              <li key={entry.id} className="relative">
-                <span className="absolute -left-[26px] top-1.5 h-2.5 w-2.5 rounded-full bg-primary" />
-                <p className="text-sm font-medium text-slate-900">
-                  {ACTION_LABELS[entry.action] || entry.action}{' '}
-                  <span className="font-normal text-slate-500">by {entry.by}</span>
-                </p>
-                <p className="text-xs text-slate-500">{formatDateTime(entry.created_at)}</p>
-                {entry.remarks && <p className="mt-1 text-sm text-slate-600">“{entry.remarks}”</p>}
-              </li>
-            ))}
-          </ol>
-        </div>
+        <HistoryTimeline history={application.history} />
       </div>
 
       <Modal open={cancelOpen} title="Cancel this application?" onClose={() => !busy && setCancelOpen(false)}>

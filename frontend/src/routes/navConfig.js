@@ -1,8 +1,10 @@
 import {
   Building2,
   CalendarPlus,
+  ClipboardCheck,
   ClipboardList,
   FileText,
+  History,
   KeyRound,
   LayoutDashboard,
   Scale,
@@ -29,6 +31,8 @@ export const employeeNav = [
 export const managerNav = [
   dashboard('/manager'),
   { label: 'My Team', to: '/manager/team', icon: Users },
+  { label: 'Pending Approvals', to: '/manager/pending-approvals', icon: ClipboardCheck },
+  { label: 'Approval History', to: '/manager/approval-history', icon: History },
   { label: 'Apply for Leave', to: '/manager/apply-leave', icon: CalendarPlus },
   { label: 'My Applications', to: '/manager/my-applications', icon: FileText },
   { label: 'My Leave Balance', to: '/manager/leave-balance', icon: Wallet },
@@ -43,6 +47,8 @@ export const adminNav = [
   { label: 'Leave Types', to: '/admin/leave-types', icon: Tags },
   { label: 'Leave Balances', to: '/admin/leave-balances', icon: Scale },
   { label: 'All Applications', to: '/admin/applications', icon: ClipboardList },
+  { label: 'Pending Approvals', to: '/admin/pending-approvals', icon: ClipboardCheck },
+  { label: 'Approval History', to: '/admin/approval-history', icon: History },
   { label: 'Settings', to: '/admin/settings', icon: Settings },
   { label: 'Apply for Leave', to: '/admin/apply-leave', icon: CalendarPlus },
   { label: 'My Applications', to: '/admin/my-applications', icon: FileText },

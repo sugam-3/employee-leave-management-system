@@ -14,6 +14,9 @@ export const STATUS_OPTIONS = [
   { value: 'CANCELLED', label: 'Cancelled' },
 ]
 
+// Requests that are no longer waiting for anyone
+export const DECIDED_STATUS_OPTIONS = STATUS_OPTIONS.filter((option) => option.value !== 'PENDING')
+
 const MAX_FILE_BYTES = 5 * 1024 * 1024
 const ALLOWED_EXTENSIONS = ['.pdf', '.png', '.jpg', '.jpeg']
 
@@ -47,5 +50,15 @@ export function leavePaths(role) {
     apply: '/employee/apply-leave',
     list: '/employee/applications',
     balance: '/employee/leave-balance',
+  }
+}
+
+// Where the review screens live for managers and for HR.
+export function approvalPaths(role) {
+  const base = role === ROLES.HR_ADMIN ? '/admin' : '/manager'
+  return {
+    pending: `${base}/pending-approvals`,
+    history: `${base}/approval-history`,
+    detail: (id) => `${base}/approvals/${id}`,
   }
 }

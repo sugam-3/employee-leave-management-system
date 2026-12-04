@@ -17,9 +17,12 @@ export default function ApplicationsTable({
   onRetry,
   detailPath,
   showEmployee = false,
+  showDecision = false,
+  actionLabel = 'View',
   emptyMessage = 'No leave applications found.',
 }) {
-  const columns = showEmployee ? 7 : 6 // number of header cells
+  // Number of header cells, so the loading / error / empty rows span the whole table
+  const columns = 6 + Number(showEmployee) + Number(showDecision)
 
   return (
     <div className="overflow-x-auto">
@@ -32,6 +35,7 @@ export default function ApplicationsTable({
             <th className="px-4 py-3 font-semibold">Days</th>
             <th className="px-4 py-3 font-semibold">Status</th>
             <th className="px-4 py-3 font-semibold">Submitted</th>
+            {showDecision && <th className="px-4 py-3 font-semibold">Decision</th>}
             <th className="px-4 py-3 text-right font-semibold">Actions</th>
           </tr>
         </thead>
@@ -78,9 +82,21 @@ export default function ApplicationsTable({
                   <StatusBadge status={application.status} />
                 </td>
                 <td className="px-4 py-3 text-slate-500">{formatDateTime(application.created_at)}</td>
+                {showDecision && (
+                  <td className="px-4 py-3 text-slate-700">
+                    {application.reviewed_by ? (
+                      <>
+                        <p>{application.reviewed_by}</p>
+                        <p className="text-xs text-slate-500">{formatDateTime(application.reviewed_at)}</p>
+                      </>
+                    ) : (
+                      '—'
+                    )}
+                  </td>
+                )}
                 <td className="px-4 py-3 text-right">
                   <Link to={detailPath(application)}>
-                    <Button variant="secondary">View</Button>
+                    <Button variant="secondary">{actionLabel}</Button>
                   </Link>
                 </td>
               </tr>

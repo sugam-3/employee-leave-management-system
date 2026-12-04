@@ -12,6 +12,8 @@ const TITLES = {
   'leave-types': 'Leave Types',
   'leave-balances': 'Leave Balances',
   settings: 'Settings',
+  'pending-approvals': 'Pending Approvals',
+  'approval-history': 'Approval History',
 }
 
 // The page title shown in the top bar. Add new pages here.
@@ -22,6 +24,7 @@ export function pageTitle(pathname) {
   if (/^\d+$/.test(last)) {
     const parent = parts[parts.length - 2]
     if (parent === 'employees') return 'Employee Details'
+    if (parent === 'approvals') return 'Review Request'
     if (parent === 'applications' || parent === 'my-applications') return 'Leave Application'
     return 'Details'
   }
