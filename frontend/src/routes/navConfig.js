@@ -12,6 +12,7 @@ import {
   Scale,
   Settings,
   Tags,
+  TrendingUp,
   UserRound,
   Users,
   Wallet,
@@ -46,6 +47,7 @@ export const managerNav = [
 
 export const adminNav = [
   dashboard('/admin'),
+  { label: 'Reports', to: '/admin/reports', icon: TrendingUp },
   { label: 'Employees', to: '/admin/employees', icon: Users },
   { label: 'Departments', to: '/admin/departments', icon: Building2 },
   { label: 'Leave Types', to: '/admin/leave-types', icon: Tags },

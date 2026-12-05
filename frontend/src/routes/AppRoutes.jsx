@@ -13,6 +13,7 @@ import EmployeesPage from '../pages/admin/EmployeesPage'
 import HolidaysPage from '../pages/admin/HolidaysPage'
 import LeaveBalancesPage from '../pages/admin/LeaveBalancesPage'
 import LeaveTypesPage from '../pages/admin/LeaveTypesPage'
+import ReportsPage from '../pages/admin/ReportsPage'
 import SettingsPage from '../pages/admin/SettingsPage'
 import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage'
 import LoginPage from '../pages/auth/LoginPage'
@@ -99,6 +100,7 @@ export default function AppRoutes() {
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={<AdminDashboard />} />
+          <Route path="reports" element={<ReportsPage />} />
           <Route path="employees" element={<EmployeesPage />} />
           <Route path="employees/create" element={<EmployeeFormPage />} />
           <Route path="employees/:id" element={<EmployeeFormPage />} />

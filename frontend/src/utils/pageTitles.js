@@ -17,6 +17,7 @@ const TITLES = {
   notifications: 'Notifications',
   'team-calendar': 'Team Calendar',
   holidays: 'Holidays',
+  reports: 'Reports & Analytics',
 }
 
 // The page title shown in the top bar. Add new pages here.
