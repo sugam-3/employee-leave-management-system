@@ -14,6 +14,9 @@ const TITLES = {
   settings: 'Settings',
   'pending-approvals': 'Pending Approvals',
   'approval-history': 'Approval History',
+  notifications: 'Notifications',
+  'team-calendar': 'Team Calendar',
+  holidays: 'Holidays',
 }
 
 // The page title shown in the top bar. Add new pages here.
@@ -29,5 +32,6 @@ export function pageTitle(pathname) {
     return 'Details'
   }
   if (last === 'applications') return parts[0] === 'admin' ? 'All Applications' : 'My Applications'
+  if (last === 'calendar') return parts[0] === 'admin' ? 'Organization Calendar' : 'My Calendar'
   return TITLES[last] || 'ELMS'
 }

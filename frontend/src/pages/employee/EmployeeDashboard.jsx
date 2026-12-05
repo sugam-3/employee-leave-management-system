@@ -1,5 +1,14 @@
-import WelcomeCard from '../../components/dashboard/WelcomeCard'
+import DashboardFrame from '../../components/dashboard/DashboardFrame'
+import MyLeaveCards from '../../components/dashboard/MyLeaveCards'
+import useApiQuery from '../../hooks/useApiQuery'
+import { getDashboard } from '../../services/dashboardService'
 
 export default function EmployeeDashboard() {
-  return <WelcomeCard subtitle="This is your employee dashboard." />
+  const query = useApiQuery(getDashboard, {})
+
+  return (
+    <DashboardFrame query={query} subtitle="Your leave at a glance.">
+      {(data) => <MyLeaveCards leave={data.my_leave} year={data.year} />}
+    </DashboardFrame>
+  )
 }

@@ -1,9 +1,11 @@
 import {
   Building2,
+  CalendarDays,
   CalendarPlus,
   ClipboardCheck,
   ClipboardList,
   FileText,
+  Flag,
   History,
   KeyRound,
   LayoutDashboard,
@@ -24,6 +26,7 @@ export const employeeNav = [
   { label: 'Apply for Leave', to: '/employee/apply-leave', icon: CalendarPlus },
   { label: 'My Applications', to: '/employee/applications', icon: FileText },
   { label: 'Leave Balance', to: '/employee/leave-balance', icon: Wallet },
+  { label: 'My Calendar', to: '/employee/calendar', icon: CalendarDays },
   profile('/employee'),
   password('/employee'),
 ]
@@ -31,6 +34,7 @@ export const employeeNav = [
 export const managerNav = [
   dashboard('/manager'),
   { label: 'My Team', to: '/manager/team', icon: Users },
+  { label: 'Team Calendar', to: '/manager/team-calendar', icon: CalendarDays },
   { label: 'Pending Approvals', to: '/manager/pending-approvals', icon: ClipboardCheck },
   { label: 'Approval History', to: '/manager/approval-history', icon: History },
   { label: 'Apply for Leave', to: '/manager/apply-leave', icon: CalendarPlus },
@@ -49,6 +53,8 @@ export const adminNav = [
   { label: 'All Applications', to: '/admin/applications', icon: ClipboardList },
   { label: 'Pending Approvals', to: '/admin/pending-approvals', icon: ClipboardCheck },
   { label: 'Approval History', to: '/admin/approval-history', icon: History },
+  { label: 'Calendar', to: '/admin/calendar', icon: CalendarDays },
+  { label: 'Holidays', to: '/admin/holidays', icon: Flag },
   { label: 'Settings', to: '/admin/settings', icon: Settings },
   { label: 'Apply for Leave', to: '/admin/apply-leave', icon: CalendarPlus },
   { label: 'My Applications', to: '/admin/my-applications', icon: FileText },

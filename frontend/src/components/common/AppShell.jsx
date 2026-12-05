@@ -5,6 +5,7 @@ import { toast } from 'react-toastify'
 import { useAuth } from '../../context/AuthContext'
 import { pageTitle } from '../../utils/pageTitles'
 import { ROLE_LABELS } from '../../utils/roles'
+import NotificationBell from './NotificationBell'
 
 function initialsOf(name) {
   return name
@@ -109,48 +110,51 @@ export default function AppShell({ navItems, portalName }) {
             </div>
           </div>
 
-          <div className="relative">
-            <button
-              onClick={() => setMenuOpen((open) => !open)}
-              className="flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-slate-100"
-            >
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">
-                {initials}
-              </span>
-              <span className="hidden text-left sm:block">
-                <span className="block text-sm font-medium leading-tight text-slate-900">{displayName}</span>
-                <span className="block text-xs text-slate-500">{ROLE_LABELS[user.role]}</span>
-              </span>
-              <ChevronDown size={16} className="text-slate-500" />
-            </button>
+          <div className="flex items-center gap-1 sm:gap-2">
+            <NotificationBell />
+            <div className="relative">
+              <button
+                onClick={() => setMenuOpen((open) => !open)}
+                className="flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-slate-100"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">
+                  {initials}
+                </span>
+                <span className="hidden text-left sm:block">
+                  <span className="block text-sm font-medium leading-tight text-slate-900">{displayName}</span>
+                  <span className="block text-xs text-slate-500">{ROLE_LABELS[user.role]}</span>
+                </span>
+                <ChevronDown size={16} className="text-slate-500" />
+              </button>
 
-            {menuOpen && (
-              <>
-                <div className="fixed inset-0 z-30" onClick={() => setMenuOpen(false)} />
-                <div className="absolute right-0 z-40 mt-2 w-56 rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
-                  <Link
-                    to={`${base}/profile`}
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
-                  >
-                    <UserRound size={16} /> My profile
-                  </Link>
-                  <Link
-                    to={`${base}/change-password`}
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
-                  >
-                    <KeyRound size={16} /> Change password
-                  </Link>
-                  <button
-                    onClick={handleLogout}
-                    className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-slate-50"
-                  >
-                    <LogOut size={16} /> Sign out
-                  </button>
-                </div>
-              </>
-            )}
+              {menuOpen && (
+                <>
+                  <div className="fixed inset-0 z-30" onClick={() => setMenuOpen(false)} />
+                  <div className="absolute right-0 z-40 mt-2 w-56 rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
+                    <Link
+                      to={`${base}/profile`}
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                    >
+                      <UserRound size={16} /> My profile
+                    </Link>
+                    <Link
+                      to={`${base}/change-password`}
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                    >
+                      <KeyRound size={16} /> Change password
+                    </Link>
+                    <button
+                      onClick={handleLogout}
+                      className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-slate-50"
+                    >
+                      <LogOut size={16} /> Sign out
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </header>
 

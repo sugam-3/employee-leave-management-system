@@ -10,6 +10,7 @@ import AllApplicationsPage from '../pages/admin/AllApplicationsPage'
 import DepartmentsPage from '../pages/admin/DepartmentsPage'
 import EmployeeFormPage from '../pages/admin/EmployeeFormPage'
 import EmployeesPage from '../pages/admin/EmployeesPage'
+import HolidaysPage from '../pages/admin/HolidaysPage'
 import LeaveBalancesPage from '../pages/admin/LeaveBalancesPage'
 import LeaveTypesPage from '../pages/admin/LeaveTypesPage'
 import SettingsPage from '../pages/admin/SettingsPage'
@@ -20,10 +21,12 @@ import ApplicationDetailPage from '../pages/common/ApplicationDetailPage'
 import ApplyLeavePage from '../pages/common/ApplyLeavePage'
 import ApprovalDetailPage from '../pages/common/ApprovalDetailPage'
 import ApprovalHistoryPage from '../pages/common/ApprovalHistoryPage'
+import CalendarPage from '../pages/common/CalendarPage'
 import ChangePasswordPage from '../pages/common/ChangePasswordPage'
 import MyApplicationsPage from '../pages/common/MyApplicationsPage'
 import MyBalancePage from '../pages/common/MyBalancePage'
 import NotFoundPage from '../pages/common/NotFoundPage'
+import NotificationsPage from '../pages/common/NotificationsPage'
 import PendingApprovalsPage from '../pages/common/PendingApprovalsPage'
 import ProfilePage from '../pages/common/ProfilePage'
 import UnauthorizedPage from '../pages/common/UnauthorizedPage'
@@ -64,6 +67,8 @@ export default function AppRoutes() {
           <Route path="applications" element={<MyApplicationsPage />} />
           <Route path="applications/:id" element={<ApplicationDetailPage />} />
           <Route path="leave-balance" element={<MyBalancePage />} />
+          <Route path="calendar" element={<CalendarPage mode="my" />} />
+          <Route path="notifications" element={<NotificationsPage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="change-password" element={<ChangePasswordPage />} />
         </Route>
@@ -75,6 +80,7 @@ export default function AppRoutes() {
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={<ManagerDashboard />} />
           <Route path="team" element={<TeamPage />} />
+          <Route path="team-calendar" element={<CalendarPage mode="team" />} />
           <Route path="pending-approvals" element={<PendingApprovalsPage />} />
           <Route path="approvals/:id" element={<ApprovalDetailPage />} />
           <Route path="approval-history" element={<ApprovalHistoryPage />} />
@@ -82,6 +88,7 @@ export default function AppRoutes() {
           <Route path="my-applications" element={<MyApplicationsPage />} />
           <Route path="my-applications/:id" element={<ApplicationDetailPage />} />
           <Route path="leave-balance" element={<MyBalancePage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="change-password" element={<ChangePasswordPage />} />
         </Route>
@@ -106,11 +113,14 @@ export default function AppRoutes() {
           <Route path="pending-approvals" element={<PendingApprovalsPage />} />
           <Route path="approvals/:id" element={<ApprovalDetailPage />} />
           <Route path="approval-history" element={<ApprovalHistoryPage />} />
+          <Route path="calendar" element={<CalendarPage mode="organization" />} />
+          <Route path="holidays" element={<HolidaysPage />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="apply-leave" element={<ApplyLeavePage />} />
           <Route path="my-applications" element={<MyApplicationsPage />} />
           <Route path="my-applications/:id" element={<ApplicationDetailPage />} />
           <Route path="leave-balance" element={<MyBalancePage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="change-password" element={<ChangePasswordPage />} />
         </Route>
