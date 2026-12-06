@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import admin
 from django.db import connection
 from django.http import JsonResponse
@@ -21,7 +22,6 @@ def health(request):
 # They are private and only available through the permission-checked
 # /api/v1/leave-applications/{id}/attachment/ endpoint.
 urlpatterns = [
-    path("admin/", admin.site.urls),
     path("api/v1/health/", health),
     path("api/v1/auth/", include("accounts.urls")),
     path("api/v1/", include("employees.urls")),
@@ -30,3 +30,6 @@ urlpatterns = [
     path("api/v1/", include("notifications.urls")),
     path("api/v1/", include("reports.urls")),
 ]
+
+if settings.ENABLE_ADMIN:  # off by default outside development
+    urlpatterns.insert(0, path("admin/", admin.site.urls))

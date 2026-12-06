@@ -3,15 +3,21 @@ backend/venv/
 __pycache__/
 *.pyc
 backend/.env
+backend/.env.production
 backend/media/*
 !backend/media/.gitkeep
+backend/staticfiles/
+*.log
 
 # Node
 frontend/node_modules/
 frontend/dist/
 frontend/.env
+frontend/.env.production
+frontend/coverage/
 
 # Editors / OS
 .vscode/
+.idea/
 .DS_Store
 Thumbs.db
