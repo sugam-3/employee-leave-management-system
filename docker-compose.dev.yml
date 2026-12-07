@@ -1,0 +1,13 @@
+# Adds live reload for when you are editing code. Use it together with the main file:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+services:
+  backend:
+    volumes:
+      - ./backend:/app
+      - media_data:/app/media
+  frontend:
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      CHOKIDAR_USEPOLLING: "true"   # file watching inside Docker on Windows needs polling

@@ -16,6 +16,10 @@ frontend/.env
 frontend/.env.production
 frontend/coverage/
 
+# Docker: the real production settings file (only the .example is committed)
+prod.env
+.env
+
 # Editors / OS
 .vscode/
 .idea/

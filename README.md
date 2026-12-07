@@ -1,6 +1,6 @@
 # Employee Leave Management System (ELMS)
 
-![CI](https://github.com/YOUR-USERNAME/employee-leave-management-system/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/sugam-3/employee-leave-management-system/actions/workflows/ci.yml/badge.svg)
 
 A full-stack web application that replaces paper forms and email chains for leave requests.
 Employees apply for leave and track it, managers approve or reject requests from their own team,
@@ -9,29 +9,45 @@ holidays, calendars and reports.
 
 Built as an 8th-semester Computer Engineering project (Internet and Intranet).
 
+## Try it in one command (Docker)
+
+With [Docker](https://www.docker.com/products/docker-desktop/) installed:
+
+```
+git clone https://github.com/YOUR-USERNAME/employee-leave-management-system.git
+cd employee-leave-management-system
+docker compose up --build
+```
+
+Then open **<http://localhost:5173>** and sign in as `admin@example.com`, `manager@example.com` or
+`employee@example.com` with the password `Demo-Password-1!`. The demo includes sample data for all three roles.
+
+Stop it with `Ctrl+C`; `docker compose down -v` also deletes the demo data. More options (live reload, a
+production-like setup, tests inside containers) are in [docs/docker-guide.md](docs/docker-guide.md).
+
 ## Features
 
-**Employees
+**Employees**
 
-- Apply for leave with a live summary: working days, weekends and holidays excluded, balance before and  after
+- Apply for leave with a live summary: working days, weekends and holidays excluded, balance before and after
 - Upload a supporting document (PDF, PNG or JPG, up to 5 MB) when the leave type needs one
 - Track every application, see the decision and the reviewer's reason, cancel pending requests
 - Leave balances per leave type and year, a personal calendar, in-app notifications
 
-**Managers
+**Managers**
 
 - Review queue for their direct reports, with the employee's balance and "remaining after approval"
 - Approve (optional remarks) or reject (reason required), approval history, team list and team calendar
 - Their own leave goes to HR for approval
 
-**HR administrators
+**HR administrators**
 
 - Create and deactivate employee accounts, departments, reporting managers
 - Configure leave types, yearly allowances, working days and public holidays
 - Allocate and adjust leave balances; organization-wide calendar
 - Analytics dashboard with charts (monthly, by department, by leave type, yearly) and CSV export
 
-**Behind the scenes
+**Behind the scenes**
 
 - Working days are calculated by the server, never trusted from the browser
 - Approval and balance changes run in one database transaction, so a balance can never be deducted twice
@@ -44,11 +60,11 @@ Built as an 8th-semester Computer Engineering project (Internet and Intranet).
 | Frontend | React, Vite, JavaScript, Tailwind CSS, React Router, Axios, React Hook Form, Recharts, Lucide |
 | Backend | Python, Django, Django REST Framework, Simple JWT, django-filter, django-cors-headers |
 | Database | PostgreSQL |
-| Testing | Django test runner (backend), Vitest and Testing Library (frontend), GitHub Actions |
+| Packaging and testing | Docker and Docker Compose, Django test runner, Vitest and Testing Library, GitHub Actions |
 
 ## Architecture
 
-```bash
+```
 Browser (React app)  ──HTTPS──►  Django REST API  ──►  PostgreSQL
   routes, forms, charts            /api/v1/...            11 core tables
   Axios + cookies                  permissions, rules     constraints, indexes
@@ -67,20 +83,20 @@ protection, refresh-token rotation and a blacklist on logout. See
 ![HR analytics](docs/screenshots/hr-reports.png)
 -->
 
-## Quick start (Windows, Command Prompt)
+## Run it without Docker (Windows, Command Prompt)
 
 **You need:** Python 3.12+, Node.js 20+, PostgreSQL 14+, Git.
 
 ### 1. Get the code
 
-```bash
+```
 git clone https://github.com/YOUR-USERNAME/employee-leave-management-system.git
 cd employee-leave-management-system
 ```
 
 ### 2. Create the database
 
-```bash
+```
 psql -U postgres
 ```
 
@@ -98,7 +114,7 @@ ALTER USER elms_user CREATEDB;
 
 ### 3. Backend
 
-```bash
+```
 cd backend
 python -m venv venv
 venv\Scripts\activate
@@ -108,7 +124,7 @@ copy .env.example .env
 
 Open `backend\.env` and set `DJANGO_SECRET_KEY` and `DB_PASSWORD`. Generate a key with:
 
-```bash
+```
 python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 ```
 
@@ -117,7 +133,7 @@ python -c "from django.core.management.utils import get_random_secret_key; print
 
 Create the tables, load demo data, and start the server:
 
-```bash
+```
 python manage.py migrate
 python manage.py seed_demo_data --password Demo-Password-1!
 python manage.py runserver
@@ -127,7 +143,7 @@ The API is at <http://localhost:8000/api/v1/> (health check: `/api/v1/health/`).
 
 ### 4. Frontend (a second Command Prompt)
 
-```bash
+```
 cd frontend
 npm install
 copy .env.example .env
@@ -138,9 +154,9 @@ Open **<http://localhost:5173>**. Always use `localhost`, not `127.0.0.1`, so th
 
 ## Demo accounts (local development only)
 
-`seed_demo_data` creates one organization with 11 people, 5 departments, 5 leave types, balances,
-holidays, and sample pending, approved, rejected and cancelled requests. All accounts use the
-password you passed with `--password`.
+The demo data has one organization with 11 people, 5 departments, 5 leave types, balances, holidays, and sample
+pending, approved, rejected and cancelled requests. All accounts share one password (`Demo-Password-1!` with Docker,
+or whatever you passed to `--password`).
 
 | Role | Email |
 | --- | --- |
@@ -149,35 +165,46 @@ password you passed with `--password`.
 | Manager (Finance and Marketing team of 4) | `manager2@example.com` |
 | Employee | `employee@example.com` (also `employee2` to `employee8`) |
 
-These are demonstration accounts for local development only. Never use them in production.
+These are demonstration accounts for local use only. Never use them in production.
 To create a real first administrator on a server: `python manage.py create_hr_admin --email you@company.com --name "Your Name"`.
 
 ## Running the tests
 
-```bash
+With Docker:
+
+```
+docker compose exec backend python manage.py test
+docker compose exec frontend npm test
+```
+
+Without Docker:
+
+```
 cd backend
 venv\Scripts\activate
 python manage.py test
 ```
 
-```bash
+```
 cd frontend
 npm test
 ```
 
 ## Project structure
 
-```bash
+```
 employee-leave-management-system/
 ├── backend/            Django project: config/ plus the apps accounts, employees,
-│                       departments, leaves, notifications, reports
+│                       departments, leaves, notifications, reports (and its Dockerfile)
 ├── frontend/           React app (src/: components, pages, layouts, routes, services, hooks, utils)
-├── docs/               database design, API reference, project and deployment documentation
+├── docs/               database design, API reference, project, deployment and Docker documentation
+├── docker-compose*.yml demo, live-reload and production-like setups
 └── .github/workflows/  continuous integration
 ```
 
 ## Documentation
 
+- [Docker guide](docs/docker-guide.md): one-command run, live reload, production-like setup
 - [Database design](docs/database-design.md): tables, relationships, constraints
 - [API documentation](docs/api-documentation.md): every endpoint, with examples
 - [Project documentation](docs/project-documentation.md): roles, workflows, business rules, security, testing
