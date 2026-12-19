@@ -1,10 +1,10 @@
 const STYLES = {
-  ACTIVE: 'bg-green-100 text-green-700',
-  INACTIVE: 'bg-slate-100 text-slate-600',
-  PENDING: 'bg-amber-100 text-amber-700',
-  APPROVED: 'bg-green-100 text-green-700',
-  REJECTED: 'bg-red-100 text-red-700',
-  CANCELLED: 'bg-slate-100 text-slate-600',
+  ACTIVE: { tone: 'border-green-200 bg-green-50 text-green-700', dot: 'bg-green-500' },
+  INACTIVE: { tone: 'border-slate-200 bg-slate-100 text-slate-600', dot: 'bg-slate-400' },
+  PENDING: { tone: 'border-amber-200 bg-amber-50 text-amber-800', dot: 'bg-amber-500' },
+  APPROVED: { tone: 'border-green-200 bg-green-50 text-green-700', dot: 'bg-green-500' },
+  REJECTED: { tone: 'border-red-200 bg-red-50 text-red-700', dot: 'bg-red-500' },
+  CANCELLED: { tone: 'border-slate-200 bg-slate-100 text-slate-600', dot: 'bg-slate-400' },
 }
 
 const LABELS = {
@@ -17,12 +17,12 @@ const LABELS = {
 }
 
 export default function StatusBadge({ status }) {
+  const style = STYLES[status] || STYLES.INACTIVE
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
-        STYLES[status] || STYLES.INACTIVE
-      }`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium ${style.tone}`}
     >
+      <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} aria-hidden="true" />
       {LABELS[status] || status}
     </span>
   )

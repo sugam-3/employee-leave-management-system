@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { CalendarCheck2, ChevronDown, KeyRound, LogOut, Menu, UserRound, X } from 'lucide-react'
+import { ChevronDown, KeyRound, LogOut, Menu, UserRound, X } from 'lucide-react'
 import { toast } from 'react-toastify'
 import { useAuth } from '../../context/AuthContext'
 import { pageTitle } from '../../utils/pageTitles'
 import { ROLE_LABELS } from '../../utils/roles'
+import Logo from './Logo'
 import NotificationBell from './NotificationBell'
 
 function initialsOf(name) {
@@ -17,7 +18,15 @@ function initialsOf(name) {
     .toUpperCase()
 }
 
-export default function AppShell({ navItems, portalName }) {
+function Avatar({ initials }) {
+  return (
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-300 bg-white text-xs font-medium text-slate-700">
+      {initials}
+    </span>
+  )
+}
+
+export default function AppShell({ navGroups, portalName }) {
   const { user, logout } = useAuth()
   const { pathname } = useLocation()
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -27,6 +36,7 @@ export default function AppShell({ navItems, portalName }) {
   const title = pageTitle(pathname)
   const displayName = user.employee?.full_name || user.email
   const initials = initialsOf(displayName)
+  const closeSidebar = () => setSidebarOpen(false)
 
   const handleLogout = async () => {
     await logout() // the protected route then sends us to /login
@@ -35,121 +45,143 @@ export default function AppShell({ navItems, portalName }) {
 
   return (
     <div className="min-h-screen bg-surface">
-      {/* Dark overlay behind the sidebar on small screens */}
-      {sidebarOpen && (
-        <div className="fixed inset-0 z-30 bg-slate-900/50 lg:hidden" onClick={() => setSidebarOpen(false)} />
-      )}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:shadow-md"
+      >
+        Skip to main content
+      </a>
+
+      {sidebarOpen && <div className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden" onClick={closeSidebar} />}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-sidebar text-slate-300 transition-transform lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-[15.5rem] flex-col border-r border-slate-200 bg-sidebar transition-transform lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex h-16 items-center justify-between px-5">
-          <div className="flex items-center gap-3 text-lg font-semibold text-white">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary">
-              <CalendarCheck2 size={20} />
-            </span>
-            ELMS
-          </div>
-          <button className="lg:hidden" onClick={() => setSidebarOpen(false)} aria-label="Close menu">
-            <X size={20} />
+        <div className="flex h-14 items-center justify-between px-5">
+          <Logo />
+          <button
+            className="rounded-lg p-1 text-slate-500 hover:bg-slate-200/60 lg:hidden"
+            onClick={closeSidebar}
+            aria-label="Close menu"
+          >
+            <X size={18} />
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-          {navItems.map(({ label, to, icon: Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              onClick={() => setSidebarOpen(false)}
-              className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg border-l-4 px-3 py-2.5 text-sm font-medium transition ${
-                  isActive
-                    ? 'border-primary bg-white/10 text-white'
-                    : 'border-transparent hover:bg-white/5 hover:text-white'
-                }`
-              }
-            >
-              <Icon size={18} />
-              {label}
-            </NavLink>
+        <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 pb-4 pt-2">
+          {navGroups.map((group, index) => (
+            <div key={group.label ?? `group-${index}`} className={index === 0 ? '' : 'mt-6'}>
+              {group.label && <p className="px-2.5 pb-1.5 text-xs font-medium text-slate-500">{group.label}</p>}
+              <ul className="space-y-0.5">
+                {group.items.map(({ label, to, icon: Icon }) => (
+                  <li key={to}>
+                    <NavLink
+                      to={to}
+                      onClick={closeSidebar}
+                      className={({ isActive }) =>
+                        `group flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13.5px] transition-colors ${
+                          isActive
+                            ? 'bg-white font-medium text-slate-900 shadow-sm'
+                            : 'text-slate-600 hover:bg-slate-200/50 hover:text-slate-900'
+                        }`
+                      }
+                    >
+                      {({ isActive }) => (
+                        <>
+                          <Icon
+                            size={16}
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                            className={isActive ? 'text-primary' : 'text-slate-400 group-hover:text-slate-600'}
+                          />
+                          {label}
+                        </>
+                      )}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
         </nav>
 
-        <div className="border-t border-white/10 p-4">
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">
-              {initials}
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-white">{displayName}</p>
-              <p className="text-xs text-slate-400">{ROLE_LABELS[user.role]}</p>
-            </div>
+        <div className="flex items-center gap-3 border-t border-slate-200 px-4 py-3">
+          <Avatar initials={initials} />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[13px] font-medium text-slate-900">{displayName}</p>
+            <p className="text-xs text-slate-500">{ROLE_LABELS[user.role]}</p>
           </div>
           <button
             onClick={handleLogout}
-            className="mt-3 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-white/5 hover:text-white"
+            aria-label="Sign out"
+            title="Sign out"
+            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200/60 hover:text-slate-900"
           >
-            <LogOut size={16} /> Sign out
+            <LogOut size={16} strokeWidth={1.75} />
           </button>
         </div>
       </aside>
 
-      <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
+      <div className="lg:pl-[15.5rem]">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-slate-200 bg-surface/90 px-4 backdrop-blur sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <button className="lg:hidden" onClick={() => setSidebarOpen(true)} aria-label="Open menu">
-              <Menu size={22} />
+            <button
+              className="rounded-lg p-1 text-slate-600 hover:bg-slate-200/60 lg:hidden"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open menu"
+            >
+              <Menu size={20} />
             </button>
-            <div>
-              <h1 className="text-lg font-semibold leading-tight text-slate-900">{title}</h1>
-              <p className="text-xs text-slate-500">
-                {portalName} / {title}
-              </p>
-            </div>
+            <nav aria-label="Breadcrumb" className="text-[13px] text-slate-500">
+              <span>{portalName}</span>
+              <span className="mx-1.5 text-slate-300" aria-hidden="true">
+                /
+              </span>
+              <span className="text-slate-800">{title}</span>
+            </nav>
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-2">
+          <div className="flex items-center gap-1">
             <NotificationBell />
             <div className="relative">
               <button
                 onClick={() => setMenuOpen((open) => !open)}
-                className="flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-slate-100"
+                aria-label="Account menu"
+                className="flex items-center gap-1.5 rounded-lg p-1 hover:bg-slate-200/60"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">
-                  {initials}
-                </span>
-                <span className="hidden text-left sm:block">
-                  <span className="block text-sm font-medium leading-tight text-slate-900">{displayName}</span>
-                  <span className="block text-xs text-slate-500">{ROLE_LABELS[user.role]}</span>
-                </span>
-                <ChevronDown size={16} className="text-slate-500" />
+                <Avatar initials={initials} />
+                <ChevronDown size={14} className="text-slate-500" aria-hidden="true" />
               </button>
 
               {menuOpen && (
                 <>
                   <div className="fixed inset-0 z-30" onClick={() => setMenuOpen(false)} />
                   <div className="absolute right-0 z-40 mt-2 w-56 rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
+                    <div className="border-b border-slate-100 px-4 py-2.5">
+                      <p className="truncate text-[13px] font-medium text-slate-900">{displayName}</p>
+                      <p className="truncate text-xs text-slate-500">{user.email}</p>
+                    </div>
                     <Link
                       to={`${base}/profile`}
                       onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                      className="flex items-center gap-2.5 px-4 py-2 text-[13.5px] text-slate-700 hover:bg-slate-50"
                     >
-                      <UserRound size={16} /> My profile
+                      <UserRound size={15} strokeWidth={1.75} /> My profile
                     </Link>
                     <Link
                       to={`${base}/change-password`}
                       onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                      className="flex items-center gap-2.5 px-4 py-2 text-[13.5px] text-slate-700 hover:bg-slate-50"
                     >
-                      <KeyRound size={16} /> Change password
+                      <KeyRound size={15} strokeWidth={1.75} /> Change password
                     </Link>
                     <button
                       onClick={handleLogout}
-                      className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-slate-50"
+                      className="flex w-full items-center gap-2.5 px-4 py-2 text-[13.5px] text-slate-700 hover:bg-slate-50"
                     >
-                      <LogOut size={16} /> Sign out
+                      <LogOut size={15} strokeWidth={1.75} /> Sign out
                     </button>
                   </div>
                 </>
@@ -158,8 +190,11 @@ export default function AppShell({ navItems, portalName }) {
           </div>
         </header>
 
-        <main className="p-4 sm:p-6">
-          <Outlet />
+        <main id="main-content" className="px-4 py-8 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-[1180px]">
+            <h1 className="mb-6 text-[1.75rem] leading-tight text-slate-900">{title}</h1>
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

@@ -1,30 +1,35 @@
 import { Link } from 'react-router-dom'
 
-const TONES = {
-  blue: 'bg-blue-50 text-blue-600',
-  green: 'bg-green-50 text-green-600',
-  amber: 'bg-amber-50 text-amber-600',
-  red: 'bg-red-50 text-red-600',
-  slate: 'bg-slate-100 text-slate-600',
+const DOT = {
+  blue: 'bg-primary',
+  green: 'bg-green-500',
+  amber: 'bg-amber-500',
+  red: 'bg-red-500',
+  slate: 'bg-slate-400',
 }
 
-export default function StatCard({ icon: Icon, label, value, hint, tone = 'blue', to }) {
-  const card = (
-    <div className="flex h-full items-start gap-4 rounded-2xl bg-white p-5 shadow-sm">
-      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${TONES[tone]}`}>
-        <Icon size={22} />
-      </span>
-      <div className="min-w-0">
-        <p className="text-sm text-slate-500">{label}</p>
-        <p className="mt-0.5 text-2xl font-bold text-slate-900">{value}</p>
-        {hint && <p className="mt-0.5 text-xs text-slate-500">{hint}</p>}
-      </div>
+export default function StatCard({ label, value, hint, tone = 'blue', to }) {
+  const content = (
+    <div
+      className={`h-full rounded-xl border border-slate-200 bg-white px-4 py-4 ${
+        to ? 'transition-colors group-hover:border-slate-400' : ''
+      }`}
+    >
+      <p className="flex items-center gap-2 text-[13px] text-slate-600">
+        <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${DOT[tone]}`} aria-hidden="true" />
+        {label}
+      </p>
+      <p className="mt-2 font-display text-[1.75rem] font-semibold leading-none tracking-tight text-slate-900 tabular-nums">
+        {value}
+      </p>
+      {hint && <p className="mt-2 text-xs text-slate-500">{hint}</p>}
     </div>
   )
-  if (!to) return card
+
+  if (!to) return content
   return (
-    <Link to={to} className="block transition hover:-translate-y-0.5 hover:shadow-md">
-      {card}
+    <Link to={to} className="group block rounded-xl">
+      {content}
     </Link>
   )
 }

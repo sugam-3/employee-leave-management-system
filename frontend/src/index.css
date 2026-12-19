@@ -1,15 +1,195 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------
+   ELMS design tokens. Every colour, radius, shadow and font in the app
+   comes from here, so the whole look can be changed in this one file.
+   ------------------------------------------------------------------ */
 @theme {
-  --color-primary: #2563eb;
-  --color-primary-dark: #1d4ed8;
-  --color-sidebar: #0f172a;
-  --color-surface: #f8fafc;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Bricolage Grotesque", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand: lagoon teal */
+  --color-primary: #0b6e7f;
+  --color-primary-dark: #0a5766;
+  --color-surface: #f1f5f5; /* the page behind the panels */
+  --color-sidebar: #f6f9f9;
+
+  /* Neutrals: cool and slightly teal, so greys belong to the brand (replaces Tailwind's slate) */
+  --color-slate-50: #f6f9f9;
+  --color-slate-100: #eef3f3;
+  --color-slate-200: #dfe7e8;
+  --color-slate-300: #c8d3d5;
+  --color-slate-400: #94a5a8;
+  --color-slate-500: #5a6c70;
+  --color-slate-600: #435357;
+  --color-slate-700: #314044;
+  --color-slate-800: #213034;
+  --color-slate-900: #15262b;
+  --color-slate-950: #0c171a;
+
+  /* Brand scale (replaces Tailwind's blue, which the old info boxes and highlights used) */
+  --color-blue-50: #eaf6f8;
+  --color-blue-100: #d0eaee;
+  --color-blue-200: #a6d5dd;
+  --color-blue-300: #72b9c6;
+  --color-blue-400: #3d9aaa;
+  --color-blue-500: #1b8397;
+  --color-blue-600: #0b6e7f;
+  --color-blue-700: #0a5766;
+  --color-blue-800: #094550;
+  --color-blue-900: #07363f;
+
+  /* Status and data colours, muted so they read as information rather than decoration */
+  --color-green-50: #eef6f0;
+  --color-green-100: #dceee1;
+  --color-green-200: #bcdcc6;
+  --color-green-300: #92c4a3;
+  --color-green-500: #4f9468;
+  --color-green-600: #3c7b53;
+  --color-green-700: #306243;
+  --color-green-800: #274e37;
+
+  --color-amber-50: #fbf6e8;
+  --color-amber-100: #f6ebc8;
+  --color-amber-200: #edd796;
+  --color-amber-300: #e2bd5c;
+  --color-amber-500: #c18c1c;
+  --color-amber-600: #9f7014;
+  --color-amber-700: #7c560f;
+  --color-amber-800: #63450e;
+  --color-amber-900: #4d360c;
+
+  --color-red-50: #fbefed;
+  --color-red-100: #f6dad6;
+  --color-red-200: #ecb8b0;
+  --color-red-300: #df8d81;
+  --color-red-400: #d1695a;
+  --color-red-500: #c14f3f;
+  --color-red-600: #a63e30;
+  --color-red-700: #863227;
+  --color-red-800: #6d2a22;
+
+  --color-purple-50: #f5eff6;
+  --color-purple-100: #e8dbea;
+  --color-purple-200: #d2b9d7;
+  --color-purple-300: #b78ec0;
+  --color-purple-500: #8a5a97;
+  --color-purple-600: #70467c;
+  --color-purple-700: #5a3963;
+  --color-purple-800: #492f51;
+
+  --color-rose-50: #fbeef1;
+  --color-rose-100: #f5dae0;
+  --color-rose-200: #ebb5c1;
+  --color-rose-300: #de8a9d;
+  --color-rose-500: #bf5873;
+  --color-rose-600: #9f435c;
+  --color-rose-700: #7f364a;
+  --color-rose-800: #682d3d;
+
+  --color-teal-50: #ebf6f3;
+  --color-teal-100: #d3ebe4;
+  --color-teal-200: #a9d6c9;
+  --color-teal-300: #78bba9;
+  --color-teal-500: #35917c;
+  --color-teal-600: #297564;
+  --color-teal-700: #215d50;
+  --color-teal-800: #1b4b41;
+
+  --color-orange-50: #fcf0e9;
+  --color-orange-100: #f8dccb;
+  --color-orange-200: #f0b99a;
+  --color-orange-300: #e69168;
+  --color-orange-500: #cf6a36;
+  --color-orange-600: #ad552a;
+  --color-orange-700: #8b4423;
+  --color-orange-800: #723921;
+
+  --color-indigo-50: #eef0f8;
+  --color-indigo-100: #dce0f0;
+  --color-indigo-200: #bcc3e0;
+  --color-indigo-300: #929dc9;
+  --color-indigo-500: #5a69a8;
+  --color-indigo-600: #47548a;
+  --color-indigo-700: #394370;
+  --color-indigo-800: #2f375c;
+
+  /* Radii by role: controls 6px, panels 8-10px (not one radius on everything) */
+  --radius-sm: 0.1875rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.625rem;
+  --radius-3xl: 0.75rem;
+
+  /* Shadows: panels sit flat on a hairline; only floating things (menus, dialogs) lift */
+  --shadow-sm: 0 0 0 1px rgb(21 38 43 / 0.07);
+  --shadow-md: 0 1px 2px rgb(21 38 43 / 0.06), 0 6px 16px rgb(21 38 43 / 0.07);
+  --shadow-lg: 0 10px 28px rgb(21 38 43 / 0.12);
+  --shadow-xl: 0 18px 44px rgb(21 38 43 / 0.16);
+}
+
+/* ------------------------------------------------------------------
+   Global refinements. These are outside any layer, so they also quiet
+   the older pages that still use utility classes such as "uppercase".
+   ------------------------------------------------------------------ */
+html {
+  color-scheme: light;
 }
 
 body {
   margin: 0;
   background-color: var(--color-surface);
-  color: #0f172a;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--color-slate-900);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+table {
+  font-variant-numeric: tabular-nums;
+}
+
+thead th,
+thead button {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+thead th {
+  font-weight: 500;
+}
+
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-blue-200);
+  color: var(--color-slate-950);
+}
+
+/* Toast notifications in the same voice as the rest of the app */
+:root {
+  --toastify-color-success: var(--color-green-600);
+  --toastify-color-error: var(--color-red-600);
+  --toastify-color-info: var(--color-primary);
+  --toastify-font-family: var(--font-sans);
+}
+
+.Toastify__toast {
+  border: 1px solid var(--color-slate-200);
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  box-shadow: var(--shadow-md);
 }

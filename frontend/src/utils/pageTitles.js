@@ -1,38 +1,38 @@
 const TITLES = {
   dashboard: 'Dashboard',
-  profile: 'My Profile',
-  'change-password': 'Change Password',
+  profile: 'My profile',
+  'change-password': 'Change password',
   employees: 'Employees',
-  create: 'Add Employee',
+  create: 'Add employee',
   departments: 'Departments',
-  team: 'My Team',
-  'apply-leave': 'Apply for Leave',
-  'my-applications': 'My Applications',
-  'leave-balance': 'Leave Balance',
-  'leave-types': 'Leave Types',
-  'leave-balances': 'Leave Balances',
+  team: 'My team',
+  'apply-leave': 'Apply for leave',
+  'my-applications': 'My applications',
+  'leave-balance': 'Leave balance',
+  'leave-types': 'Leave types',
+  'leave-balances': 'Leave balances',
   settings: 'Settings',
-  'pending-approvals': 'Pending Approvals',
-  'approval-history': 'Approval History',
+  'pending-approvals': 'Pending approvals',
+  'approval-history': 'Approval history',
   notifications: 'Notifications',
-  'team-calendar': 'Team Calendar',
+  'team-calendar': 'Team calendar',
   holidays: 'Holidays',
-  reports: 'Reports & Analytics',
+  reports: 'Reports and analytics',
 }
 
-// The page title shown in the top bar. Add new pages here.
+// The page title shown above the content and in the breadcrumb. Add new pages here.
 export function pageTitle(pathname) {
   const parts = pathname.split('/').filter(Boolean)
   const last = parts[parts.length - 1]
 
   if (/^\d+$/.test(last)) {
     const parent = parts[parts.length - 2]
-    if (parent === 'employees') return 'Employee Details'
-    if (parent === 'approvals') return 'Review Request'
-    if (parent === 'applications' || parent === 'my-applications') return 'Leave Application'
+    if (parent === 'employees') return 'Employee details'
+    if (parent === 'approvals') return 'Review request'
+    if (parent === 'applications' || parent === 'my-applications') return 'Leave application'
     return 'Details'
   }
-  if (last === 'applications') return parts[0] === 'admin' ? 'All Applications' : 'My Applications'
-  if (last === 'calendar') return parts[0] === 'admin' ? 'Organization Calendar' : 'My Calendar'
+  if (last === 'applications') return parts[0] === 'admin' ? 'All applications' : 'My applications'
+  if (last === 'calendar') return parts[0] === 'admin' ? 'Organization calendar' : 'My calendar'
   return TITLES[last] || 'ELMS'
 }
