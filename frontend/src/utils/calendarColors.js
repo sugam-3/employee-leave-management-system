@@ -1,13 +1,13 @@
 // Full class names are written out so Tailwind includes them in the build.
 export const LEAVE_COLORS = [
-  { chip: 'bg-blue-100 text-blue-800 border-blue-200', dot: 'bg-blue-500' },
-  { chip: 'bg-green-100 text-green-800 border-green-200', dot: 'bg-green-500' },
-  { chip: 'bg-amber-100 text-amber-800 border-amber-200', dot: 'bg-amber-500' },
-  { chip: 'bg-purple-100 text-purple-800 border-purple-200', dot: 'bg-purple-500' },
-  { chip: 'bg-rose-100 text-rose-800 border-rose-200', dot: 'bg-rose-500' },
-  { chip: 'bg-teal-100 text-teal-800 border-teal-200', dot: 'bg-teal-500' },
-  { chip: 'bg-orange-100 text-orange-800 border-orange-200', dot: 'bg-orange-500' },
-  { chip: 'bg-indigo-100 text-indigo-800 border-indigo-200', dot: 'bg-indigo-500' },
+  { chip: 'bg-data-1-soft text-data-1-ink border-data-1-line', dot: 'bg-data-1' },
+  { chip: 'bg-data-2-soft text-data-2-ink border-data-2-line', dot: 'bg-data-2' },
+  { chip: 'bg-data-3-soft text-data-3-ink border-data-3-line', dot: 'bg-data-3' },
+  { chip: 'bg-data-4-soft text-data-4-ink border-data-4-line', dot: 'bg-data-4' },
+  { chip: 'bg-data-5-soft text-data-5-ink border-data-5-line', dot: 'bg-data-5' },
+  { chip: 'bg-data-6-soft text-data-6-ink border-data-6-line', dot: 'bg-data-6' },
+  { chip: 'bg-data-7-soft text-data-7-ink border-data-7-line', dot: 'bg-data-7' },
+  { chip: 'bg-data-8-soft text-data-8-ink border-data-8-line', dot: 'bg-data-8' },
 ]
 
 // A leave type always gets the same colour, because it is chosen from the type's id.

@@ -1,156 +1,312 @@
 @import "tailwindcss";
 
-/* ------------------------------------------------------------------
-   ELMS design tokens. Every colour, radius, shadow and font in the app
-   comes from here, so the whole look can be changed in this one file.
-   ------------------------------------------------------------------ */
+/* Lets a component say "only in dark mode" when it ever needs to: dark:bg-... */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ==================================================================
+   LAYER 1: brand palette. The only place raw brand colours live.
+   ================================================================== */
+:root {
+  --brand-graphite: #242321;
+  --brand-graphite-deep: #191817;
+  --brand-orange: #c66a43;
+  --brand-terracotta: #aa5534; /* swatch; hover uses --accent-hover for contrast */
+  --brand-ivory: #f5efe5;
+  --brand-stone: #82796e;
+}
+
+/* ==================================================================
+   LAYER 2: semantic tokens. Components use these, never raw hex.
+   ================================================================== */
+
+/* ---------- Light theme (default) ---------- */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: var(--brand-ivory);
+  --card: #fffcf7;
+  --surface-2: #eee6da;
+  --surface-subtle: #f9f4eb;
+  --fg: var(--brand-graphite);
+  --fg-2: #716a60;
+  --fg-3: #948b80; /* placeholders and disabled only: 3.3:1 */
+  --line: #e4dace;
+  --line-input: #a89f91;
+
+  --accent: #b85d38; /* button fill; label is --on-accent */
+  --accent-hover: #a64f30;
+  --on-accent: #ffffff;
+  --accent-ink: #a64f30; /* orange used as text, links, icons */
+  --accent-mark: var(--brand-orange); /* indicators, focus ring, key marks (never body text) */
+  --accent-soft: #f6e6db;
+  --overlay: rgb(25 24 23 / 0.5);
+  --shadow-ink-1: rgb(36 35 33 / 0.06);
+  --shadow-ink-2: rgb(36 35 33 / 0.1);
+
+  --sidebar: var(--brand-graphite);
+  --sidebar-strong: var(--brand-ivory);
+  --sidebar-fg: #c9c0b3;
+  --sidebar-muted: #968b7f;
+  --sidebar-hover: #2e2b28;
+  --sidebar-active: #38342f;
+  --sidebar-line: #38342f;
+
+  --success-bg: #e6f0e8;
+  --success-fg: #2f6b4a;
+  --success-line: #bdd6c4;
+  --success-dot: #4e8e67;
+  --success-solid: #3c7b53;
+  --warning-bg: #f7ecd2;
+  --warning-fg: #8a5a12;
+  --warning-line: #e6cf99;
+  --warning-dot: #c08a2b;
+  --warning-solid: #a8741b;
+  --danger-bg: #f8e3de;
+  --danger-fg: #9b3b2c;
+  --danger-line: #e6b7ad;
+  --danger-dot: #bf4f3c;
+  --danger-solid: #a63e30;
+  --neutral-bg: #ece5da;
+  --neutral-fg: #5e574e;
+  --neutral-line: #d9d0c2;
+  --neutral-dot: #948b80;
+
+  /* Data colours for calendar and charts: solid / soft background / text / border */
+  --data-1: #4f6d8f; --data-1-soft: #e6ecf2; --data-1-ink: #2f4a68; --data-1-line: #bdcbda;
+  --data-2: #5e8a6b; --data-2-soft: #e5efe8; --data-2-ink: #2f5a3f; --data-2-line: #bbd3c2;
+  --data-3: #b88a2e; --data-3-soft: #f5ecd6; --data-3-ink: #7a5a12; --data-3-line: #e3ce96;
+  --data-4: #8a5a7a; --data-4-soft: #f0e4ec; --data-4-ink: #5e3752; --data-4-line: #d5b9cb;
+  --data-5: #3e8a8a; --data-5-soft: #e1f0ef; --data-5-ink: #1f5b5b; --data-5-line: #afd3d2;
+  --data-6: #b5605a; --data-6-soft: #f6e4e2; --data-6-ink: #7c3a35; --data-6-line: #e1b5b1;
+  --data-7: #7d8444; --data-7-soft: #eceedb; --data-7-ink: #525a22; --data-7-line: #cdd2a3;
+  --data-8: #6a6aa6; --data-8-soft: #e9e9f4; --data-8-ink: #43437a; --data-8-line: #c4c4e0;
+}
+
+/* ---------- Dark theme ---------- */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: var(--brand-graphite-deep);
+  --card: var(--brand-graphite);
+  --surface-2: #302d29;
+  --surface-subtle: #2a2825;
+  --fg: var(--brand-ivory);
+  --fg-2: #c5bbae;
+  --fg-3: #968b7f;
+  --line: #403a34;
+  --line-input: #6b6359;
+
+  --accent: #d17a53;
+  --accent-hover: #e08a64;
+  --on-accent: #191817; /* graphite label: white on this orange would fail (3.2:1) */
+  --accent-ink: #d98a62;
+  --accent-mark: #d17a53;
+  --accent-soft: #3a2a22;
+  --overlay: rgb(0 0 0 / 0.6);
+  --shadow-ink-1: rgb(0 0 0 / 0.3);
+  --shadow-ink-2: rgb(0 0 0 / 0.45);
+
+  --sidebar: #171615;
+  --sidebar-strong: var(--brand-ivory);
+  --sidebar-fg: #c5bbae;
+  --sidebar-muted: #968b7f;
+  --sidebar-hover: #22201e;
+  --sidebar-active: #2c2926;
+  --sidebar-line: #2c2926;
+
+  --success-bg: #1f2e25;
+  --success-fg: #8cc7a1;
+  --success-line: #2f4a39;
+  --success-dot: #5fae7e;
+  --success-solid: #5fae7e;
+  --warning-bg: #35291a;
+  --warning-fg: #e3bc6e;
+  --warning-line: #55421f;
+  --warning-dot: #d7a33f;
+  --warning-solid: #d7a33f;
+  --danger-bg: #382420;
+  --danger-fg: #e89a8b;
+  --danger-line: #5a3a33;
+  --danger-dot: #d2604f;
+  --danger-solid: #e0735f;
+  --neutral-bg: #302d29;
+  --neutral-fg: #c5bbae;
+  --neutral-line: #403a34;
+  --neutral-dot: #968b7f;
+
+  --data-1: #7e9dbf; --data-1-soft: #1e2833; --data-1-ink: #a9c0da; --data-1-line: #34465a;
+  --data-2: #7fb08d; --data-2-soft: #1f2d24; --data-2-ink: #a8cfb3; --data-2-line: #33493a;
+  --data-3: #d2a650; --data-3-soft: #302710; --data-3-ink: #e3c282; --data-3-line: #4f4020;
+  --data-4: #b88aa8; --data-4-soft: #2e2029; --data-4-ink: #d6b0c8; --data-4-line: #4b3441;
+  --data-5: #6bb3b3; --data-5-soft: #1b2c2c; --data-5-ink: #9acfcf; --data-5-line: #2f4a4a;
+  --data-6: #d58b85; --data-6-soft: #34211f; --data-6-ink: #ebb1ac; --data-6-line: #543431;
+  --data-7: #a8af6c; --data-7-soft: #292b17; --data-7-ink: #c6cc93; --data-7-line: #444824;
+  --data-8: #9a9ad1; --data-8-soft: #25253a; --data-8-ink: #bebee6; --data-8-line: #3d3d5e;
+}
+
+/* ==================================================================
+   Tailwind theme: turns the tokens above into classes (bg-card, text-fg-2 ...)
+   and bridges the old class names (bg-white, text-slate-500 ...) onto them.
+   ================================================================== */
 @theme {
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Bricolage Grotesque", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
-  /* Brand: lagoon teal */
-  --color-primary: #0b6e7f;
-  --color-primary-dark: #0a5766;
-  --color-surface: #f1f5f5; /* the page behind the panels */
-  --color-sidebar: #f6f9f9;
+  /* ----- New names, for new code ----- */
+  --color-surface: var(--bg);
+  --color-card: var(--card);
+  --color-surface-2: var(--surface-2);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-fg-3: var(--fg-3);
+  --color-line: var(--line);
+  --color-line-input: var(--line-input);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-mark: var(--accent-mark);
+  --color-accent-soft: var(--accent-soft);
+  --color-overlay: var(--overlay);
 
-  /* Neutrals: cool and slightly teal, so greys belong to the brand (replaces Tailwind's slate) */
-  --color-slate-50: #f6f9f9;
-  --color-slate-100: #eef3f3;
-  --color-slate-200: #dfe7e8;
-  --color-slate-300: #c8d3d5;
-  --color-slate-400: #94a5a8;
-  --color-slate-500: #5a6c70;
-  --color-slate-600: #435357;
-  --color-slate-700: #314044;
-  --color-slate-800: #213034;
-  --color-slate-900: #15262b;
-  --color-slate-950: #0c171a;
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-strong: var(--sidebar-strong);
+  --color-sidebar-fg: var(--sidebar-fg);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-line: var(--sidebar-line);
 
-  /* Brand scale (replaces Tailwind's blue, which the old info boxes and highlights used) */
-  --color-blue-50: #eaf6f8;
-  --color-blue-100: #d0eaee;
-  --color-blue-200: #a6d5dd;
-  --color-blue-300: #72b9c6;
-  --color-blue-400: #3d9aaa;
-  --color-blue-500: #1b8397;
-  --color-blue-600: #0b6e7f;
-  --color-blue-700: #0a5766;
-  --color-blue-800: #094550;
-  --color-blue-900: #07363f;
+  --color-success-bg: var(--success-bg);
+  --color-success-fg: var(--success-fg);
+  --color-success-line: var(--success-line);
+  --color-success-dot: var(--success-dot);
+  --color-success-solid: var(--success-solid);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-fg: var(--warning-fg);
+  --color-warning-line: var(--warning-line);
+  --color-warning-dot: var(--warning-dot);
+  --color-warning-solid: var(--warning-solid);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-fg: var(--danger-fg);
+  --color-danger-line: var(--danger-line);
+  --color-danger-dot: var(--danger-dot);
+  --color-danger-solid: var(--danger-solid);
+  --color-neutral-bg: var(--neutral-bg);
+  --color-neutral-fg: var(--neutral-fg);
+  --color-neutral-line: var(--neutral-line);
+  --color-neutral-dot: var(--neutral-dot);
 
-  /* Status and data colours, muted so they read as information rather than decoration */
-  --color-green-50: #eef6f0;
-  --color-green-100: #dceee1;
-  --color-green-200: #bcdcc6;
-  --color-green-300: #92c4a3;
-  --color-green-500: #4f9468;
-  --color-green-600: #3c7b53;
-  --color-green-700: #306243;
-  --color-green-800: #274e37;
+  --color-data-1: var(--data-1); --color-data-1-soft: var(--data-1-soft); --color-data-1-ink: var(--data-1-ink); --color-data-1-line: var(--data-1-line);
+  --color-data-2: var(--data-2); --color-data-2-soft: var(--data-2-soft); --color-data-2-ink: var(--data-2-ink); --color-data-2-line: var(--data-2-line);
+  --color-data-3: var(--data-3); --color-data-3-soft: var(--data-3-soft); --color-data-3-ink: var(--data-3-ink); --color-data-3-line: var(--data-3-line);
+  --color-data-4: var(--data-4); --color-data-4-soft: var(--data-4-soft); --color-data-4-ink: var(--data-4-ink); --color-data-4-line: var(--data-4-line);
+  --color-data-5: var(--data-5); --color-data-5-soft: var(--data-5-soft); --color-data-5-ink: var(--data-5-ink); --color-data-5-line: var(--data-5-line);
+  --color-data-6: var(--data-6); --color-data-6-soft: var(--data-6-soft); --color-data-6-ink: var(--data-6-ink); --color-data-6-line: var(--data-6-line);
+  --color-data-7: var(--data-7); --color-data-7-soft: var(--data-7-soft); --color-data-7-ink: var(--data-7-ink); --color-data-7-line: var(--data-7-line);
+  --color-data-8: var(--data-8); --color-data-8-soft: var(--data-8-soft); --color-data-8-ink: var(--data-8-ink); --color-data-8-line: var(--data-8-line);
 
-  --color-amber-50: #fbf6e8;
-  --color-amber-100: #f6ebc8;
-  --color-amber-200: #edd796;
-  --color-amber-300: #e2bd5c;
-  --color-amber-500: #c18c1c;
-  --color-amber-600: #9f7014;
-  --color-amber-700: #7c560f;
-  --color-amber-800: #63450e;
-  --color-amber-900: #4d360c;
+  /* ----- Bridge: old class names keep working and now follow the theme ----- */
+  --color-white: var(--card); /* bg-white = card. text-white = card colour, which is a correct label on orange fills in both themes */
+  --color-primary: var(--accent-ink);
+  --color-primary-dark: var(--accent-hover);
 
-  --color-red-50: #fbefed;
-  --color-red-100: #f6dad6;
-  --color-red-200: #ecb8b0;
-  --color-red-300: #df8d81;
-  --color-red-400: #d1695a;
-  --color-red-500: #c14f3f;
-  --color-red-600: #a63e30;
-  --color-red-700: #863227;
-  --color-red-800: #6d2a22;
+  --color-slate-50: var(--surface-subtle);
+  --color-slate-100: var(--surface-2);
+  --color-slate-200: var(--line);
+  --color-slate-300: var(--line-input);
+  --color-slate-400: var(--fg-3);
+  --color-slate-500: var(--fg-2);
+  --color-slate-600: var(--fg-2);
+  --color-slate-700: var(--fg);
+  --color-slate-800: var(--fg);
+  --color-slate-900: var(--fg);
+  --color-slate-950: var(--fg);
 
-  --color-purple-50: #f5eff6;
-  --color-purple-100: #e8dbea;
-  --color-purple-200: #d2b9d7;
-  --color-purple-300: #b78ec0;
-  --color-purple-500: #8a5a97;
-  --color-purple-600: #70467c;
-  --color-purple-700: #5a3963;
-  --color-purple-800: #492f51;
+  /* Old "blue" info boxes become quiet neutral panels */
+  --color-blue-50: var(--surface-2);
+  --color-blue-100: var(--surface-2);
+  --color-blue-200: var(--line);
+  --color-blue-300: var(--line);
+  --color-blue-400: var(--fg-3);
+  --color-blue-500: var(--fg-3);
+  --color-blue-600: var(--fg-2);
+  --color-blue-700: var(--fg);
+  --color-blue-800: var(--fg);
+  --color-blue-900: var(--fg);
 
-  --color-rose-50: #fbeef1;
-  --color-rose-100: #f5dae0;
-  --color-rose-200: #ebb5c1;
-  --color-rose-300: #de8a9d;
-  --color-rose-500: #bf5873;
-  --color-rose-600: #9f435c;
-  --color-rose-700: #7f364a;
-  --color-rose-800: #682d3d;
+  --color-green-50: var(--success-bg);
+  --color-green-100: var(--success-bg);
+  --color-green-200: var(--success-line);
+  --color-green-300: var(--success-line);
+  --color-green-500: var(--success-dot);
+  --color-green-600: var(--success-solid);
+  --color-green-700: var(--success-fg);
+  --color-green-800: var(--success-fg);
 
-  --color-teal-50: #ebf6f3;
-  --color-teal-100: #d3ebe4;
-  --color-teal-200: #a9d6c9;
-  --color-teal-300: #78bba9;
-  --color-teal-500: #35917c;
-  --color-teal-600: #297564;
-  --color-teal-700: #215d50;
-  --color-teal-800: #1b4b41;
+  --color-amber-50: var(--warning-bg);
+  --color-amber-100: var(--warning-bg);
+  --color-amber-200: var(--warning-line);
+  --color-amber-300: var(--warning-line);
+  --color-amber-500: var(--warning-dot);
+  --color-amber-600: var(--warning-solid);
+  --color-amber-700: var(--warning-fg);
+  --color-amber-800: var(--warning-fg);
+  --color-amber-900: var(--warning-fg);
 
-  --color-orange-50: #fcf0e9;
-  --color-orange-100: #f8dccb;
-  --color-orange-200: #f0b99a;
-  --color-orange-300: #e69168;
-  --color-orange-500: #cf6a36;
-  --color-orange-600: #ad552a;
-  --color-orange-700: #8b4423;
-  --color-orange-800: #723921;
+  --color-red-50: var(--danger-bg);
+  --color-red-100: var(--danger-bg);
+  --color-red-200: var(--danger-line);
+  --color-red-300: var(--danger-line);
+  --color-red-400: var(--danger-dot);
+  --color-red-500: var(--danger-dot);
+  --color-red-600: var(--danger-solid);
+  --color-red-700: var(--danger-fg);
+  --color-red-800: var(--danger-fg);
 
-  --color-indigo-50: #eef0f8;
-  --color-indigo-100: #dce0f0;
-  --color-indigo-200: #bcc3e0;
-  --color-indigo-300: #929dc9;
-  --color-indigo-500: #5a69a8;
-  --color-indigo-600: #47548a;
-  --color-indigo-700: #394370;
-  --color-indigo-800: #2f375c;
-
-  /* Radii by role: controls 6px, panels 8-10px (not one radius on everything) */
+  /* Radii by role: controls 6px, panels 8px */
   --radius-sm: 0.1875rem;
   --radius-md: 0.25rem;
   --radius-lg: 0.375rem;
   --radius-xl: 0.5rem;
-  --radius-2xl: 0.625rem;
-  --radius-3xl: 0.75rem;
+  --radius-2xl: 0.5rem;
+  --radius-3xl: 0.625rem;
 
   /* Shadows: panels sit flat on a hairline; only floating things (menus, dialogs) lift */
-  --shadow-sm: 0 0 0 1px rgb(21 38 43 / 0.07);
-  --shadow-md: 0 1px 2px rgb(21 38 43 / 0.06), 0 6px 16px rgb(21 38 43 / 0.07);
-  --shadow-lg: 0 10px 28px rgb(21 38 43 / 0.12);
-  --shadow-xl: 0 18px 44px rgb(21 38 43 / 0.16);
+  --shadow-sm: 0 0 0 1px var(--line);
+  --shadow-md: 0 1px 2px var(--shadow-ink-1), 0 6px 16px var(--shadow-ink-2);
+  --shadow-lg: 0 10px 28px var(--shadow-ink-2);
+  --shadow-xl: 0 18px 44px var(--shadow-ink-2);
 }
 
-/* ------------------------------------------------------------------
-   Global refinements. These are outside any layer, so they also quiet
-   the older pages that still use utility classes such as "uppercase".
-   ------------------------------------------------------------------ */
-html {
-  color-scheme: light;
+/* ==================================================================
+   Global refinements (outside any layer, so they also calm older pages)
+   ================================================================== */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--line);
+  }
 }
 
 body {
   margin: 0;
-  background-color: var(--color-surface);
-  color: var(--color-slate-900);
+  background-color: var(--bg);
+  color: var(--fg);
   font-family: var(--font-sans);
   font-size: 0.875rem;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
-h1 {
-  font-family: var(--font-display);
+h1,
+h2,
+h3 {
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 
 table {
@@ -170,26 +326,57 @@ thead th {
 a:focus-visible,
 button:focus-visible,
 [role="button"]:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--accent-mark);
   outline-offset: 2px;
 }
 
 ::selection {
-  background: var(--color-blue-200);
-  color: var(--color-slate-950);
+  background: var(--accent-soft);
+  color: var(--fg);
 }
 
-/* Toast notifications in the same voice as the rest of the app */
+input::placeholder,
+textarea::placeholder {
+  color: var(--fg-3);
+}
+
+/* ---------- Charts (Recharts draws SVG with fixed colours; these follow the theme) ---------- */
+.recharts-cartesian-grid line {
+  stroke: var(--line);
+}
+.recharts-cartesian-axis-line,
+.recharts-cartesian-axis-tick-line {
+  stroke: var(--line);
+}
+.recharts-cartesian-axis-tick-value,
+.recharts-text {
+  fill: var(--fg-2);
+}
+.recharts-tooltip-cursor {
+  fill: var(--surface-2);
+  stroke: none;
+}
+.recharts-sector {
+  stroke: var(--card);
+}
+
+/* ---------- Toasts in the same voice as the rest of the app ---------- */
 :root {
-  --toastify-color-success: var(--color-green-600);
-  --toastify-color-error: var(--color-red-600);
-  --toastify-color-info: var(--color-primary);
+  --toastify-color-success: var(--success-solid);
+  --toastify-color-error: var(--danger-solid);
+  --toastify-color-info: var(--fg-2);
   --toastify-font-family: var(--font-sans);
 }
 
 .Toastify__toast {
-  border: 1px solid var(--color-slate-200);
+  background: var(--card);
+  color: var(--fg);
+  border: 1px solid var(--line);
   border-radius: 0.5rem;
   font-size: 0.8125rem;
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 1px 2px var(--shadow-ink-1), 0 6px 16px var(--shadow-ink-2);
+}
+
+.Toastify__close-button {
+  color: var(--fg-3);
 }

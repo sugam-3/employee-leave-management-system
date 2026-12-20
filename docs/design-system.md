@@ -1,49 +1,56 @@
 # Design system
 
-The interface is meant to feel like a calm, precise tool built around what leave management actually is:
-time off as bars across days, and balances as simple arithmetic.
+Calm, warm and precise. Graphite and ivory carry the interface; burnt orange is a deliberate accent, never a
+default.
 
 ## Principles
 
-1. **One accent.** Lagoon teal is the only decorative colour. Green, ochre and brick appear only when they mean
-   approved, pending or rejected.
-2. **Hierarchy comes from type and space, not decoration.** Panels are flat with hairline borders; only floating
-   things (menus, dialogs) cast a shadow.
-3. **Quiet by default.** No entrance animations, hover lifts, gradients or ornamental icons.
-4. **Plain words.** Sentence case everywhere; labels say what they are.
+1. **Orange is an accent.** Primary buttons, the active navigation marker, focus rings and the logo detail.
+   Statuses use their own muted greens, ochres and bricks.
+2. **Hierarchy comes from type and space.** Flat panels with hairline borders. Only floating things cast shadows.
+3. **Quiet by default.** No gradients, glass, glow, hover lifts, emoji or decorative illustration.
+4. **Plain words.** Sentence case everywhere.
 
 ## Tokens (`frontend/src/index.css`)
 
-| Token | Value | Use |
-| --- | --- | --- |
-| `primary` | `#0b6e7f` | buttons, links, focus, active navigation |
-| `slate-*` | cool, teal-tinted greys; `slate-900` is a deep blue-green ink | text, borders, surfaces |
-| `surface` | `#f1f5f5` | the page behind panels |
-| green / amber / red | muted sage, ochre, brick | statuses and data only |
-| radii | controls 6px, panels 8-10px, pills full | shape by role |
+Two layers. Layer 1 is the brand palette. Layer 2 is semantic tokens with a value per theme. Components use
+layer 2 only.
 
-Every colour, radius, shadow and font is defined once, in the `@theme` block. Changing the palette means editing
-that block.
+| Token | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `bg` | #F5EFE5 | #191817 | page |
+| `card` | #FFFCF7 | #242321 | panels, dialogs, menus |
+| `surface-2` | #EEE6DA | #302D29 | hover, quiet panels |
+| `fg` / `fg-2` | #242321 / #716A60 | #F5EFE5 / #C5BBAE | primary / secondary text |
+| `fg-3` | #948B80 | #968B7F | placeholders and disabled only (below 4.5:1) |
+| `line` | #E4DACE | #403A34 | borders |
+| `accent` + `on-accent` | #B85D38 + white | #D17A53 + #191817 | button fill and its label |
+| `accent-hover` | #A64F30 | #E08A64 | button hover |
+| `accent-ink` | #A64F30 | #D98A62 | links and orange text |
+| `accent-mark` | #C66A43 | #D17A53 | indicators, focus ring, logo detail |
+| `sidebar` | #242321 | #171615 | navigation |
+
+Status colours exist as `success`, `warning`, `danger` and `neutral`, each with `bg`, `fg`, `line` and `dot`.
+Calendar and chart colours are `data-1` to `data-8`, each with `soft`, `ink` and `line`.
+
+## Rules that come from contrast measurements
+
+- Orange text on ivory fails (3.3:1). Orange is for fills and marks; text uses `accent-ink`.
+- White on `#D17A53` fails (3.2:1), so dark-theme buttons use a graphite label.
+- Input borders use `line-input`, stronger than card borders.
+
+## Theme
+
+Light is the default. The choice is stored under `elms-theme` and applied by a small script in `index.html`
+before the page paints. `ThemeProvider` keeps it in sync; `ThemeToggle` switches it.
 
 ## Type
 
-| Role | Font |
-| --- | --- |
-| Page titles, key figures, dialog titles | Bricolage Grotesque, 600 |
-| Interface, forms, tables | IBM Plex Sans, 14px base, tabular numerals in tables |
+Inter (self-hosted). Page title 28px semibold, section 18px, card heading 15-16px, body 14px, navigation
+13.5px, caption 12px, key figures 28px with tabular numerals.
 
-## Layout
+## Old class names
 
-- Grouped sidebar (Leave, People, Policy, My leave, Account) at 248px; a slim top bar with the breadcrumb, notifications and account menu.
-- One page title per page, above the content.
-- Content is capped at 1180px so lines and tables stay readable.
-
-## Components
-
-`Button` (primary, secondary, ghost, danger), `TextField`, `SelectField`, `TextAreaField`, `CheckboxField`,
-`StatusBadge` (dot and label), `StatCard`, `Modal`, `ConfirmDialog`, `EmptyState`, `Pagination`, `ApplicationsTable`.
-
-## Accessibility
-
-Visible focus on every control, a skip-to-content link, text contrast of at least 4.5:1 on both the page and panel
-backgrounds, and status that is never conveyed by colour alone (every badge carries a text label).
+`bg-white`, `text-slate-*`, `bg-green-50` and the like are mapped onto the tokens, so older pages follow the
+theme. New code uses the semantic names (`bg-card`, `text-fg-2`, `border-line`). The mapping is removed once
+every page has moved over (Phase 4 and 5).

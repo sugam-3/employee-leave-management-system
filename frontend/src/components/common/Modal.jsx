@@ -13,21 +13,21 @@ export default function Modal({ open, title, onClose, children, size = 'md' }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-slate-900/40" onClick={onClose} />
+      <div className="absolute inset-0 bg-overlay" onClick={onClose} />
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`relative w-full rounded-xl border border-slate-200 bg-white p-6 shadow-xl ${
+        className={`relative w-full rounded-xl border border-line bg-card p-6 shadow-xl ${
           size === 'lg' ? 'max-w-xl' : 'max-w-md'
         }`}
       >
         <div className="mb-4 flex items-start justify-between gap-4">
-          <h2 className="font-display text-lg font-semibold tracking-tight text-slate-900">{title}</h2>
+          <h2 className="text-lg font-semibold tracking-tight text-fg">{title}</h2>
           <button
             onClick={onClose}
             aria-label="Close"
-            className="-mr-1.5 -mt-1 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="-mr-1.5 -mt-1 rounded-lg p-1.5 text-fg-3 hover:bg-surface-2 hover:text-fg"
           >
             <X size={18} />
           </button>

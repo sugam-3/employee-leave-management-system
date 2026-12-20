@@ -1,0 +1,8 @@
+[33m08e8485[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m Redesign foundation: design tokens, typography, grouped navigation, new shell and components
+[33m17e6cd1[m Add Docker support: one-command demo, live-reload overlay, production-like setup, CI smoke test
+[33mb167ef0[m Merge branch 'main' of https://github.com/sugam-3/employee-leave-management-system
+[33m9238ec6[m Phase 8B: frontend tests, CI, documentation, deployment guide
+[33m7f90ed9[m Add CI workflow for backend and frontend testing
+[33mbb58373[m Add GitHub Actions CI workflow
+[33m5fca128[m Phase 8A: production hardening, full demo data, create_hr_admin, security and integrity tests
+[33m1ea621d[m Phase 7D: HR analytics page with Recharts and CSV export

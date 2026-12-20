@@ -1,13 +1,11 @@
-// Three bars of different lengths: leave periods on a planner.
 export default function Logo({ className = '' }) {
   return (
-    <span className={`inline-flex items-center gap-2.5 ${className}`}>
-      <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true">
-        <rect x="1" y="4" width="17" height="5" rx="2.5" fill="var(--color-blue-600)" />
-        <rect x="8" y="11.5" width="19" height="5" rx="2.5" fill="var(--color-blue-400)" />
-        <rect x="4" y="19" width="12" height="5" rx="2.5" fill="var(--color-blue-200)" />
-      </svg>
-      <span className="font-display text-[1.0625rem] font-semibold tracking-tight text-slate-900">ELMS</span>
-    </span>
+    <svg viewBox="0 0 78 20" role="img" aria-label="ELMS" className={`h-[1.05rem] w-auto ${className}`}>
+      <path fill="currentColor" d="M0 0h12v3H3v14h9v3H0z" />
+      <rect x="3" y="8.5" width="7" height="3" className="fill-accent-mark" />
+      <path fill="currentColor" d="M20 0h3v17h9v3H20z" />
+      <path fill="currentColor" d="M40 0h3.4L49 11l5.6-11H58v20h-3V5.8L50.2 15h-2.4L43 5.8V20h-3z" />
+      <path fill="currentColor" d="M66 0h12v3h-9v5.5h9V20H66v-3h9v-5.5h-9z" />
+    </svg>
   )
 }
