@@ -9,3 +9,14 @@ export default function Logo({ className = '' }) {
     </svg>
   )
 }
+
+// The "E" on its own, for the collapsed sidebar
+export function LogoMark({ className = '' }) {
+  return (
+    <svg viewBox="0 0 32 32" role="img" aria-label="ELMS" className={`h-8 w-8 ${className}`}>
+      <rect width="32" height="32" rx="7" className="fill-sidebar-active" />
+      <path fill="currentColor" d="M10 6h12v3H13v14h9v3H10z" />
+      <rect x="13" y="14.5" width="7" height="3" className="fill-accent-mark" />
+    </svg>
+  )
+}

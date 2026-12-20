@@ -44,6 +44,15 @@ Calendar and chart colours are `data-1` to `data-8`, each with `soft`, `ink` and
 Light is the default. The choice is stored under `elms-theme` and applied by a small script in `index.html`
 before the page paints. `ThemeProvider` keeps it in sync; `ThemeToggle` switches it.
 
+## Layout
+
+- **Sidebar:** 248px, graphite, grouped navigation. From 1024px up it collapses to a 68px icon rail (the choice is
+  remembered under `elms-sidebar-collapsed`). Below 1024px it is a drawer that closes on Escape, on the backdrop
+  and after navigating, and locks page scrolling while open.
+- **Top bar:** 56px. Sidebar toggle and breadcrumb on the left; theme, notifications and account on the right. The
+  portal name drops out of the breadcrumb on phones.
+- **Content:** one `h1` per page, content capped at 1240px, 32px page padding on desktop.
+
 ## Type
 
 Inter (self-hosted). Page title 28px semibold, section 18px, card heading 15-16px, body 14px, navigation
