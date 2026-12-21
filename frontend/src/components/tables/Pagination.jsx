@@ -7,19 +7,19 @@ export default function Pagination({ page, pageSize, count, onPageChange }) {
   const to = Math.min(page * pageSize, count)
 
   return (
-    <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 text-sm text-slate-600 sm:flex-row">
+    <div className="flex flex-col items-center justify-between gap-3 border-t border-line px-4 py-3 text-[13px] text-fg-2 sm:flex-row">
       <p>
         Showing {from}-{to} of {count}
       </p>
       <div className="flex items-center gap-2">
-        <Button variant="secondary" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
-          <ChevronLeft size={16} /> Previous
+        <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
+          <ChevronLeft size={15} aria-hidden="true" /> Previous
         </Button>
         <span>
           Page {page} of {totalPages}
         </span>
-        <Button variant="secondary" disabled={page >= totalPages} onClick={() => onPageChange(page + 1)}>
-          Next <ChevronRight size={16} />
+        <Button variant="secondary" size="sm" disabled={page >= totalPages} onClick={() => onPageChange(page + 1)}>
+          Next <ChevronRight size={15} aria-hidden="true" />
         </Button>
       </div>
     </div>

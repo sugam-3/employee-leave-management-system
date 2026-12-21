@@ -1,9 +1,12 @@
 import { useState } from 'react'
-import { useForm, useWatch } from 'react-hook-form'
+import { useController, useForm, useWatch } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
-import { AlertTriangle, Info, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { toast } from 'react-toastify'
 import Button from '../../components/common/Button'
+import Notice from '../../components/common/Notice'
+import Panel from '../../components/common/Panel'
+import DateRangeField from '../../components/forms/DateRangeField'
 import SelectField from '../../components/forms/SelectField'
 import TextAreaField from '../../components/forms/TextAreaField'
 import TextField from '../../components/forms/TextField'
@@ -25,52 +28,43 @@ async function fetchPreview(params) {
 
 function SummaryRow({ label, value, strong = false }) {
   return (
-    <div className={`flex justify-between py-1.5 text-sm ${strong ? 'font-semibold text-slate-900' : 'text-slate-600'}`}>
+    <div className={`flex justify-between py-2 text-sm ${strong ? 'font-semibold text-fg' : 'text-fg-2'}`}>
       <dt>{label}</dt>
-      <dd>{value}</dd>
+      <dd className="tabular-nums">{value}</dd>
     </div>
   )
 }
 
 function PreviewPanel({ ready, loading, error, preview }) {
   return (
-    <div className="h-fit rounded-2xl bg-white p-6 shadow-sm">
-      <h3 className="font-semibold text-slate-900">Summary</h3>
-
+    <Panel title="Summary" className="h-fit lg:sticky lg:top-20">
       {!ready && (
-        <p className="mt-3 text-sm text-slate-500">
-          Choose a leave type and dates to see how many days this request will use.
-        </p>
+        <p className="text-sm text-fg-2">Choose a leave type and dates to see how many days this request will use.</p>
       )}
 
       {ready && loading && !preview && (
-        <p className="mt-3 flex items-center text-sm text-slate-500">
-          <Loader2 className="mr-2 animate-spin" size={16} /> Calculating...
+        <p className="flex items-center gap-2 text-sm text-fg-2">
+          <Loader2 className="animate-spin" size={16} aria-hidden="true" /> Calculating...
         </p>
       )}
 
-      {ready && error && (
-        <div className="mt-3 flex gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-700">
-          <AlertTriangle className="mt-0.5 shrink-0" size={16} />
-          <span>{error}</span>
-        </div>
-      )}
+      {ready && error && <Notice tone="danger">{error}</Notice>}
 
       {ready && !error && preview && (
         <div className={loading ? 'opacity-60' : ''}>
-          <p className="mt-3 text-4xl font-bold text-primary">
+          <p className="text-[1.75rem] font-semibold leading-none text-fg tabular-nums">
             {formatDays(preview.total_days)}
-            <span className="ml-2 text-base font-medium text-slate-600">
+            <span className="ml-2 text-sm font-normal text-fg-2">
               working day{Number(preview.total_days) === 1 ? '' : 's'}
             </span>
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-2 text-xs text-fg-2">
             {preview.calendar_days} calendar day(s). {preview.weekly_off_days} weekly day(s) off and{' '}
             {preview.holiday_days} holiday(s) are not counted.
           </p>
 
           {preview.is_paid && preview.balance && (
-            <dl className="mt-4 divide-y divide-slate-100 border-t border-slate-100 pt-2">
+            <dl className="mt-4 divide-y divide-line border-t border-line">
               <SummaryRow label="Allocated" value={formatDays(preview.balance.allocated_days)} />
               <SummaryRow label="Used" value={formatDays(preview.balance.used_days)} />
               <SummaryRow label="Waiting for approval" value={formatDays(preview.balance.pending_days)} />
@@ -83,11 +77,11 @@ function PreviewPanel({ ready, loading, error, preview }) {
             </dl>
           )}
           {!preview.is_paid && (
-            <p className="mt-4 text-sm text-slate-600">Unpaid leave does not use your leave balance.</p>
+            <p className="mt-4 text-sm text-fg-2">Unpaid leave does not use your leave balance.</p>
           )}
         </div>
       )}
-    </div>
+    </Panel>
   )
 }
 
@@ -107,6 +101,10 @@ export default function ApplyLeavePage() {
     setError,
     formState: { errors },
   } = useForm({ defaultValues: { leave_type: '', start_date: '', end_date: '', reason: '' } })
+
+  // The two dates are chosen in one picker but stay two separate values, exactly as the backend expects
+  const startField = useController({ name: 'start_date', control, rules: { required: 'Start date is required' } })
+  const endField = useController({ name: 'end_date', control, rules: { required: 'End date is required' } })
 
   const leaveTypeId = useWatch({ control, name: 'leave_type' })
   const startDate = useWatch({ control, name: 'start_date' })
@@ -156,105 +154,86 @@ export default function ApplyLeavePage() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        noValidate
-        className="space-y-4 rounded-2xl bg-white p-6 shadow-sm lg:col-span-2"
-      >
-        <div>
-          <h2 className="text-lg font-semibold text-slate-900">Apply for leave</h2>
-          <p className="text-sm text-slate-500">
-            Days are calculated for you. Weekly days off and public holidays are not counted, and a request
-            cannot span two calendar years.
-          </p>
-        </div>
-
-        {blocked && (
-          <div className="flex gap-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
-            <AlertTriangle className="mt-0.5 shrink-0" size={16} />
-            <span>
-              {noProfile
-                ? 'Your account has no employee profile yet. Please contact HR.'
-                : 'You have no reporting manager assigned. Please ask HR to assign one before applying for leave.'}
-            </span>
-          </div>
-        )}
-        {reviewerText && (
-          <div className="flex gap-2 rounded-lg bg-blue-50 p-3 text-sm text-blue-800">
-            <Info className="mt-0.5 shrink-0" size={16} />
-            <span>{reviewerText}</span>
-          </div>
-        )}
-
-        <SelectField
-          label="Leave type"
-          required
-          error={errors.leave_type?.message}
-          {...register('leave_type', { required: 'Select a leave type' })}
+    <div className="grid items-start gap-6 lg:grid-cols-3">
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="lg:col-span-2">
+        <Panel
+          title="Request details"
+          description="Days are calculated for you. Weekly days off and public holidays are not counted, and a request cannot span two calendar years."
         >
-          <option value="">Select a leave type</option>
-          {leaveTypes.map((type) => (
-            <option key={type.id} value={type.id}>
-              {type.name}
-              {type.is_paid ? '' : ' (unpaid)'}
-            </option>
-          ))}
-        </SelectField>
+          <div className="space-y-4">
+            {blocked && (
+              <Notice tone="warning">
+                {noProfile
+                  ? 'Your account has no employee profile yet. Please contact HR.'
+                  : 'You have no reporting manager assigned. Please ask HR to assign one before applying for leave.'}
+              </Notice>
+            )}
+            {reviewerText && <Notice>{reviewerText}</Notice>}
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField
-            label="Start date"
-            type="date"
-            required
-            error={errors.start_date?.message}
-            {...register('start_date', { required: 'Start date is required' })}
-          />
-          <TextField
-            label="End date"
-            type="date"
-            min={startDate || undefined}
-            required
-            error={errors.end_date?.message}
-            {...register('end_date', { required: 'End date is required' })}
-          />
-        </div>
+            <SelectField
+              label="Leave type"
+              required
+              error={errors.leave_type?.message}
+              {...register('leave_type', { required: 'Select a leave type' })}
+            >
+              <option value="">Select a leave type</option>
+              {leaveTypes.map((type) => (
+                <option key={type.id} value={type.id}>
+                  {type.name}
+                  {type.is_paid ? '' : ' (unpaid)'}
+                </option>
+              ))}
+            </SelectField>
 
-        <TextAreaField
-          label="Reason"
-          required
-          error={errors.reason?.message}
-          {...register('reason', {
-            required: 'Please enter a reason',
-            maxLength: { value: 2000, message: 'Use at most 2000 characters' },
-          })}
-        />
+            <DateRangeField
+              label="Dates"
+              required
+              start={startField.field.value}
+              end={endField.field.value}
+              onChange={({ start, end }) => {
+                startField.field.onChange(start)
+                endField.field.onChange(end)
+              }}
+              error={startField.fieldState.error?.message || endField.fieldState.error?.message}
+            />
 
-        <TextField
-          label={selectedType?.requires_attachment ? 'Supporting document' : 'Supporting document (optional)'}
-          type="file"
-          accept=".pdf,.png,.jpg,.jpeg"
-          required={Boolean(selectedType?.requires_attachment)}
-          hint="PDF, PNG or JPG, up to 5 MB."
-          error={errors.attachment?.message}
-          {...register('attachment', {
-            validate: (files) => {
-              if (selectedType?.requires_attachment && !files?.[0]) {
-                return 'A supporting document is required for this leave type.'
-              }
-              return validateAttachment(files)
-            },
-          })}
-        />
+            <TextAreaField
+              label="Reason"
+              required
+              error={errors.reason?.message}
+              {...register('reason', {
+                required: 'Please enter a reason',
+                maxLength: { value: 2000, message: 'Use at most 2000 characters' },
+              })}
+            />
 
-        <div className="flex gap-3">
-          <Button type="submit" loading={submitting} disabled={blocked}>
-            Submit request
-          </Button>
-          <Button variant="secondary" onClick={() => navigate(paths.list)} disabled={submitting}>
-            Cancel
-          </Button>
-        </div>
+            <TextField
+              label={selectedType?.requires_attachment ? 'Supporting document' : 'Supporting document (optional)'}
+              type="file"
+              accept=".pdf,.png,.jpg,.jpeg"
+              required={Boolean(selectedType?.requires_attachment)}
+              hint="PDF, PNG or JPG, up to 5 MB."
+              error={errors.attachment?.message}
+              {...register('attachment', {
+                validate: (files) => {
+                  if (selectedType?.requires_attachment && !files?.[0]) {
+                    return 'A supporting document is required for this leave type.'
+                  }
+                  return validateAttachment(files)
+                },
+              })}
+            />
+
+            <div className="flex gap-3 pt-1">
+              <Button type="submit" loading={submitting} disabled={blocked}>
+                Submit request
+              </Button>
+              <Button variant="secondary" onClick={() => navigate(paths.list)} disabled={submitting}>
+                Cancel
+              </Button>
+            </div>
+          </div>
+        </Panel>
       </form>
 
       <PreviewPanel ready={ready} loading={previewLoading} error={previewError} preview={preview} />

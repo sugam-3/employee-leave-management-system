@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom'
-import { CalendarCheck2, CalendarPlus, Clock, Hourglass, Wallet } from 'lucide-react'
+import { CalendarPlus } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { formatDateRange, formatDays } from '../../utils/formatters'
 import { leavePaths } from '../../utils/leave'
-import Button from '../common/Button'
+import { buttonClass } from '../common/buttonStyles'
+import Panel from '../common/Panel'
 import StatCard from './StatCard'
 
 export default function MyLeaveCards({ leave, year, title = 'Your leave' }) {
@@ -14,27 +15,24 @@ export default function MyLeaveCards({ leave, year, title = 'Your leave' }) {
   return (
     <section>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h3 className="font-semibold text-slate-900">
-          {title} <span className="font-normal text-slate-500">· {year}, paid leave types</span>
-        </h3>
+        <h2 className="text-[15px] font-semibold text-fg">
+          {title} <span className="font-normal text-fg-2">· {year}, paid leave types</span>
+        </h2>
         <div className="flex gap-2">
-          <Link to={paths.balance}>
-            <Button variant="secondary">View balance</Button>
+          <Link to={paths.balance} className={buttonClass({ variant: 'secondary' })}>
+            View balance
           </Link>
-          <Link to={paths.apply}>
-            <Button>
-              <CalendarPlus size={16} /> Apply for leave
-            </Button>
+          <Link to={paths.apply} className={buttonClass()}>
+            <CalendarPlus size={16} aria-hidden="true" /> Apply for leave
           </Link>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard icon={Wallet} label="Total leave allocated" value={formatDays(leave.allocated_days)} hint="days" />
-        <StatCard icon={CalendarCheck2} label="Leave used" value={formatDays(leave.used_days)} hint="days" tone="slate" />
-        <StatCard icon={Hourglass} label="Remaining leave" value={formatDays(leave.remaining_days)} hint="days" tone="green" />
+        <StatCard label="Total leave allocated" value={formatDays(leave.allocated_days)} hint="days" />
+        <StatCard label="Leave used" value={formatDays(leave.used_days)} hint="days" tone="slate" />
+        <StatCard label="Remaining leave" value={formatDays(leave.remaining_days)} hint="days" tone="green" />
         <StatCard
-          icon={Clock}
           label="Pending applications"
           value={leave.pending_applications}
           hint="waiting for a decision"
@@ -43,17 +41,17 @@ export default function MyLeaveCards({ leave, year, title = 'Your leave' }) {
         />
       </div>
 
-      <div className="mt-4 rounded-2xl bg-white p-5 shadow-sm">
-        <p className="text-sm font-medium text-slate-500">Next leave</p>
+      <Panel className="mt-4">
+        <p className="text-[13px] text-fg-2">Next leave</p>
         {upcoming ? (
-          <p className="mt-1 text-slate-900">
+          <p className="mt-1 text-fg">
             <span className="font-semibold">{upcoming.leave_type}</span> ·{' '}
             {formatDateRange(upcoming.start_date, upcoming.end_date)} · {formatDays(upcoming.total_days)} working day(s)
           </p>
         ) : (
-          <p className="mt-1 text-slate-600">You have no approved leave coming up.</p>
+          <p className="mt-1 text-fg-2">You have no approved leave coming up.</p>
         )}
-      </div>
+      </Panel>
     </section>
   )
 }

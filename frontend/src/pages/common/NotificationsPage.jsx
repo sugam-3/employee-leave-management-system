@@ -1,8 +1,11 @@
 import { useState } from 'react'
-import { Bell, CheckCheck, Loader2 } from 'lucide-react'
+import { Bell, CheckCheck } from 'lucide-react'
 import { toast } from 'react-toastify'
 import Button from '../../components/common/Button'
 import EmptyState from '../../components/common/EmptyState'
+import Panel from '../../components/common/Panel'
+import { ErrorBlock, LoadingBlock } from '../../components/common/QueryStates'
+import SegmentedControl from '../../components/common/SegmentedControl'
 import Pagination from '../../components/tables/Pagination'
 import useApiQuery from '../../hooks/useApiQuery'
 import { NOTIFICATIONS_CHANGED } from '../../hooks/useUnreadNotifications'
@@ -15,6 +18,10 @@ import { getErrorMessage } from '../../utils/errors'
 import { formatDateTime } from '../../utils/formatters'
 
 const PAGE_SIZE = 10
+const VIEW_OPTIONS = [
+  { value: false, label: 'All' },
+  { value: true, label: 'Unread' },
+]
 
 export default function NotificationsPage() {
   const [onlyUnread, setOnlyUnread] = useState(false)
@@ -60,52 +67,27 @@ export default function NotificationsPage() {
     }
   }
 
-  const tabClass = (active) =>
-    `rounded-lg px-3 py-1.5 text-sm font-medium ${active ? 'bg-primary text-white' : 'text-slate-600 hover:bg-slate-100'}`
-
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex gap-2">
-          <button
-            className={tabClass(!onlyUnread)}
-            onClick={() => {
-              setOnlyUnread(false)
-              setPage(1)
-            }}
-          >
-            All
-          </button>
-          <button
-            className={tabClass(onlyUnread)}
-            onClick={() => {
-              setOnlyUnread(true)
-              setPage(1)
-            }}
-          >
-            Unread
-          </button>
-        </div>
-        <Button variant="secondary" onClick={markAllRead} loading={marking}>
-          <CheckCheck size={16} /> Mark all as read
+    <div className="mx-auto max-w-3xl">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <SegmentedControl
+          label="Show notifications"
+          options={VIEW_OPTIONS}
+          value={onlyUnread}
+          onChange={(value) => {
+            setOnlyUnread(value)
+            setPage(1)
+          }}
+        />
+        <Button variant="secondary" size="sm" onClick={markAllRead} loading={marking}>
+          <CheckCheck size={15} aria-hidden="true" /> Mark all as read
         </Button>
       </div>
 
-      <div className="overflow-hidden rounded-2xl bg-white shadow-sm">
-        {!data && loading && (
-          <div className="flex items-center justify-center py-16 text-slate-500">
-            <Loader2 className="mr-2 animate-spin" size={18} /> Loading notifications...
-          </div>
-        )}
+      <Panel padded={false} className="overflow-hidden">
+        {!data && loading && <LoadingBlock label="Loading notifications..." />}
 
-        {error && (
-          <div className="p-8 text-center">
-            <p className="text-red-600">{error}</p>
-            <Button variant="secondary" className="mt-3" onClick={reload}>
-              Try again
-            </Button>
-          </div>
-        )}
+        {error && <ErrorBlock message={error} onRetry={reload} />}
 
         {!error && data && rows.length === 0 && (
           <EmptyState
@@ -116,25 +98,26 @@ export default function NotificationsPage() {
         )}
 
         {!error && rows.length > 0 && (
-          <ul className={`divide-y divide-slate-100 ${loading ? 'opacity-60' : ''}`}>
+          <ul className={`divide-y divide-line ${loading ? 'opacity-60' : ''}`}>
             {rows.map((notification) => (
               <li
                 key={notification.id}
-                className={`flex items-start gap-3 px-5 py-4 ${notification.is_read ? '' : 'bg-blue-50/50'}`}
+                className={`flex items-start gap-3 px-5 py-4 ${notification.is_read ? '' : 'bg-surface-subtle'}`}
               >
                 <span
-                  className={`mt-2 h-2.5 w-2.5 shrink-0 rounded-full ${notification.is_read ? 'bg-transparent' : 'bg-primary'}`}
+                  className={`mt-2 h-2 w-2 shrink-0 rounded-full ${notification.is_read ? 'bg-transparent' : 'bg-accent-mark'}`}
+                  role="img"
                   aria-label={notification.is_read ? 'Read' : 'Unread'}
                 />
                 <div className="min-w-0 flex-1">
-                  <p className={`text-sm ${notification.is_read ? 'text-slate-700' : 'font-semibold text-slate-900'}`}>
+                  <p className={`text-sm ${notification.is_read ? 'text-fg' : 'font-semibold text-fg'}`}>
                     {notification.title}
                   </p>
-                  <p className="mt-0.5 text-sm text-slate-600">{notification.message}</p>
-                  <p className="mt-1 text-xs text-slate-400">{formatDateTime(notification.created_at)}</p>
+                  <p className="mt-0.5 text-sm text-fg-2">{notification.message}</p>
+                  <p className="mt-1 text-xs text-fg-2">{formatDateTime(notification.created_at)}</p>
                 </div>
                 {!notification.is_read && (
-                  <Button variant="secondary" onClick={() => markRead(notification)}>
+                  <Button variant="ghost" size="sm" onClick={() => markRead(notification)}>
                     Mark as read
                   </Button>
                 )}
@@ -144,7 +127,7 @@ export default function NotificationsPage() {
         )}
 
         {count > 0 && <Pagination page={page} pageSize={PAGE_SIZE} count={count} onPageChange={setPage} />}
-      </div>
+      </Panel>
     </div>
   )
 }
