@@ -9,7 +9,7 @@ export default function AuthLayout() {
         <ThemeToggle />
       </div>
       <div className="mb-8 text-fg">
-        <Logo className="h-5" />
+        <Logo size="lg" />
       </div>
       <main className="w-full max-w-[25rem] rounded-xl border border-line bg-card p-8 shadow-md">
         <Outlet />

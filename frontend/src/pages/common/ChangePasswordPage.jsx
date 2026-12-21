@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'react-toastify'
 import Button from '../../components/common/Button'
+import Panel from '../../components/common/Panel'
 import TextField from '../../components/forms/TextField'
 import { changePassword } from '../../services/authService'
 import { getErrorMessage } from '../../utils/errors'
@@ -30,11 +31,11 @@ export default function ChangePasswordPage() {
   }
 
   return (
-    <div className="max-w-lg rounded-2xl bg-white p-6 shadow-sm">
-      <h2 className="text-lg font-semibold text-slate-900">Change your password</h2>
-      <p className="mb-6 mt-1 text-sm text-slate-500">
-        Other devices will be signed out when you change it.
-      </p>
+    <Panel
+      title="Change your password"
+      description="Other devices will be signed out when you change it."
+      className="max-w-lg"
+    >
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
         <TextField
           label="Current password"
@@ -67,7 +68,7 @@ export default function ChangePasswordPage() {
             validate: (value) => value === getValues('new_password') || 'Passwords do not match',
           })}
         />
-        <div className="flex gap-3">
+        <div className="flex gap-3 pt-1">
           <Button type="submit" loading={submitting}>
             Update password
           </Button>
@@ -76,6 +77,6 @@ export default function ChangePasswordPage() {
           </Button>
         </div>
       </form>
-    </div>
+    </Panel>
   )
 }

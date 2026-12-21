@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
+import AuthHeading from '../../components/common/AuthHeading'
 import Button from '../../components/common/Button'
 import TextField from '../../components/forms/TextField'
 import { resetPassword } from '../../services/authService'
@@ -35,23 +36,23 @@ export default function ResetPasswordPage() {
   if (!token) {
     return (
       <div className="text-center">
-        <h1 className="text-xl font-bold text-slate-900">Invalid reset link</h1>
-        <p className="mt-2 text-sm text-slate-500">
-          This link is incomplete. Please request a new password reset email.
+        <h1 className="text-[1.5rem] font-semibold leading-tight text-fg">Invalid reset link</h1>
+        <p className="mt-2 text-sm text-fg-2">This link is incomplete. Please request a new password reset email.</p>
+        <p className="mt-6 text-sm">
+          <Link to="/forgot-password" className="font-medium text-accent-ink underline-offset-2 hover:underline">
+            Request a new link
+          </Link>
         </p>
-        <Link to="/forgot-password" className="mt-6 inline-block text-sm font-medium text-primary hover:underline">
-          Request a new link
-        </Link>
       </div>
     )
   }
 
   return (
     <>
-      <h1 className="text-2xl font-bold text-slate-900">Choose a new password</h1>
-      <p className="mb-6 mt-1 text-sm text-slate-500">
-        Use at least 8 characters. Avoid common or all-numeric passwords.
-      </p>
+      <AuthHeading
+        title="Choose a new password"
+        description="Use at least 8 characters. Avoid common or all-numeric passwords."
+      />
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
         <TextField
           label="New password"
@@ -75,7 +76,7 @@ export default function ResetPasswordPage() {
             validate: (value) => value === getValues('new_password') || 'Passwords do not match',
           })}
         />
-        <Button type="submit" loading={submitting} className="w-full">
+        <Button type="submit" size="lg" loading={submitting} className="w-full">
           Reset password
         </Button>
       </form>

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
 import { toast } from 'react-toastify'
+import AuthHeading from '../../components/common/AuthHeading'
 import Button from '../../components/common/Button'
 import TextField from '../../components/forms/TextField'
 import { useAuth } from '../../context/AuthContext'
@@ -30,8 +31,7 @@ export default function LoginPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold text-slate-900">Sign in</h1>
-      <p className="mb-6 mt-1 text-sm text-slate-500">Use the account created for you by HR.</p>
+      <AuthHeading title="Sign in" description="Use the account created for you by HR." />
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
         <TextField
@@ -53,13 +53,13 @@ export default function LoginPage() {
           error={errors.password?.message}
           {...register('password', { required: 'Password is required' })}
         />
-        <Button type="submit" loading={submitting} className="w-full">
+        <Button type="submit" size="lg" loading={submitting} className="w-full">
           {submitting ? 'Signing in...' : 'Sign in'}
         </Button>
       </form>
 
       <p className="mt-6 text-center text-sm">
-        <Link to="/forgot-password" className="font-medium text-primary hover:underline">
+        <Link to="/forgot-password" className="font-medium text-accent-ink underline-offset-2 hover:underline">
           Forgot your password?
         </Link>
       </p>

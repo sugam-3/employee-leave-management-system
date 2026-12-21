@@ -1,6 +1,9 @@
-export default function Logo({ className = '' }) {
+const SIZES = { md: 'h-[1.05rem]', lg: 'h-5' }
+
+// className is for colour only; it takes its colour from the text colour around it.
+export default function Logo({ size = 'md', className = '' }) {
   return (
-    <svg viewBox="0 0 78 20" role="img" aria-label="ELMS" className={`h-[1.05rem] w-auto ${className}`}>
+    <svg viewBox="0 0 78 20" role="img" aria-label="ELMS" className={`w-auto ${SIZES[size]} ${className}`}>
       <path fill="currentColor" d="M0 0h12v3H3v14h9v3H0z" />
       <rect x="3" y="8.5" width="7" height="3" className="fill-accent-mark" />
       <path fill="currentColor" d="M20 0h3v17h9v3H20z" />
