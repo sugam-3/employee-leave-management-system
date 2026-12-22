@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { Search } from 'lucide-react'
 import Button from '../../components/common/Button'
+import PageToolbar from '../../components/common/PageToolbar'
+import Panel from '../../components/common/Panel'
+import { FilterBar, FilterDate, FilterSelect, SearchInput } from '../../components/forms/FilterControls'
 import ApplicationsTable from '../../components/tables/ApplicationsTable'
 import Pagination from '../../components/tables/Pagination'
 import { useAuth } from '../../context/AuthContext'
@@ -13,8 +15,6 @@ import { approvalPaths } from '../../utils/leave'
 import { ROLES } from '../../utils/roles'
 
 const PAGE_SIZE = 10
-const inputClass =
-  'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/30'
 const EMPTY_FILTERS = { search: '', leave_type: '', department: '', from_date: '', to_date: '' }
 
 // Only HR may list departments, so managers do not get a department filter
@@ -48,86 +48,70 @@ export default function PendingApprovalsPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <p className="text-sm text-slate-500">
-        {isHr
-          ? 'Requests from managers and HR administrators that are waiting for an HR decision.'
-          : 'Requests from your team that are waiting for your decision, oldest first.'}
-      </p>
+    <div>
+      <PageToolbar
+        description={
+          isHr
+            ? 'Requests from managers and HR administrators that are waiting for an HR decision.'
+            : 'Requests from your team that are waiting for your decision, oldest first.'
+        }
+      >
+        {data && (
+          <span className="text-[13px] text-fg-2 tabular-nums">
+            {count} {count === 1 ? 'request' : 'requests'}
+          </span>
+        )}
+      </PageToolbar>
 
-      <div className="overflow-hidden rounded-2xl bg-white shadow-sm">
-        <div className="space-y-3 border-b border-slate-200 p-4">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-2.5 text-slate-400" size={18} />
-              <input
-                value={filters.search}
-                onChange={(event) => updateFilter('search', event.target.value)}
-                placeholder="Search by employee name or code..."
-                className="w-full rounded-lg border border-slate-300 py-2 pl-10 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
-              />
-            </div>
-            <select
-              value={filters.leave_type}
-              onChange={(event) => updateFilter('leave_type', event.target.value)}
-              className={inputClass}
-              aria-label="Filter by leave type"
+      <Panel padded={false} className="overflow-hidden">
+        <FilterBar>
+          <SearchInput
+            className="w-full lg:w-72"
+            placeholder="Search by employee name or code..."
+            value={filters.search}
+            onChange={(value) => updateFilter('search', value)}
+          />
+          <FilterSelect
+            label="Filter by leave type"
+            value={filters.leave_type}
+            onChange={(value) => updateFilter('leave_type', value)}
+          >
+            <option value="">All leave types</option>
+            {(typeData?.results ?? []).map((type) => (
+              <option key={type.id} value={type.id}>
+                {type.name}
+              </option>
+            ))}
+          </FilterSelect>
+          {isHr && (
+            <FilterSelect
+              label="Filter by department"
+              value={filters.department}
+              onChange={(value) => updateFilter('department', value)}
             >
-              <option value="">All leave types</option>
-              {(typeData?.results ?? []).map((type) => (
-                <option key={type.id} value={type.id}>
-                  {type.name}
+              <option value="">All departments</option>
+              {(departmentData?.results ?? []).map((department) => (
+                <option key={department.id} value={department.id}>
+                  {department.name}
                 </option>
               ))}
-            </select>
-            {isHr && (
-              <select
-                value={filters.department}
-                onChange={(event) => updateFilter('department', event.target.value)}
-                className={inputClass}
-                aria-label="Filter by department"
-              >
-                <option value="">All departments</option>
-                {(departmentData?.results ?? []).map((department) => (
-                  <option key={department.id} value={department.id}>
-                    {department.name}
-                  </option>
-                ))}
-              </select>
-            )}
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <label className="flex items-center gap-2 text-sm text-slate-600">
-              From
-              <input
-                type="date"
-                value={filters.from_date}
-                onChange={(event) => updateFilter('from_date', event.target.value)}
-                className={inputClass}
-              />
-            </label>
-            <label className="flex items-center gap-2 text-sm text-slate-600">
-              To
-              <input
-                type="date"
-                value={filters.to_date}
-                onChange={(event) => updateFilter('to_date', event.target.value)}
-                className={inputClass}
-              />
-            </label>
-            {hasFilters && (
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  setFilters(EMPTY_FILTERS)
-                  setPage(1)
-                }}
-              >
-                Clear filters
-              </Button>
-            )}
-          </div>
-        </div>
+            </FilterSelect>
+          )}
+          <FilterDate label="From" value={filters.from_date} onChange={(value) => updateFilter('from_date', value)} />
+          <FilterDate label="To" value={filters.to_date} onChange={(value) => updateFilter('to_date', value)} />
+          {hasFilters && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setFilters(EMPTY_FILTERS)
+                setPage(1)
+              }}
+            >
+              Clear filters
+            </Button>
+          )}
+        </FilterBar>
 
         <ApplicationsTable
           rows={rows}
@@ -137,11 +121,13 @@ export default function PendingApprovalsPage() {
           showEmployee
           actionLabel="Review"
           detailPath={(application) => paths.detail(application.id)}
-          emptyMessage={hasFilters ? 'No pending requests match these filters.' : 'You are all caught up. Nothing is waiting for you.'}
+          emptyMessage={
+            hasFilters ? 'No pending requests match these filters.' : 'You are all caught up. Nothing is waiting for you.'
+          }
         />
 
         {count > 0 && <Pagination page={page} pageSize={PAGE_SIZE} count={count} onPageChange={setPage} />}
-      </div>
+      </Panel>
     </div>
   )
 }

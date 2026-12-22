@@ -89,7 +89,7 @@ export default function DateRangeField({ label = 'Dates', start, end, onChange, 
         aria-labelledby={`${labelId} ${triggerId}`}
         onClick={() => setOpen((current) => !current)}
         className={`${controlClass} flex w-full items-center justify-between gap-2 text-left ${
-          error ? 'border-danger-dot' : ''
+          error ? 'border-danger-dot!' : ''
         }`}
       >
         <span className={text ? 'text-fg' : 'text-fg-3'}>{text || 'Select dates'}</span>
