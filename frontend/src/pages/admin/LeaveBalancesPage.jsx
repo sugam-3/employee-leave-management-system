@@ -1,13 +1,18 @@
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
-import { Loader2, Pencil, Plus, Scale, Search } from 'lucide-react'
+import { Pencil, Plus, Scale } from 'lucide-react'
 import { toast } from 'react-toastify'
 import Button from '../../components/common/Button'
 import EmptyState from '../../components/common/EmptyState'
 import Modal from '../../components/common/Modal'
+import PageToolbar from '../../components/common/PageToolbar'
+import Panel from '../../components/common/Panel'
+import { ErrorBlock, LoadingBlock } from '../../components/common/QueryStates'
+import { FilterBar, FilterSelect, SearchInput } from '../../components/forms/FilterControls'
 import SelectField from '../../components/forms/SelectField'
 import TextField from '../../components/forms/TextField'
 import Pagination from '../../components/tables/Pagination'
+import { ResponsiveTable, TableCell, TableRow, TableStateRow } from '../../components/tables/ResponsiveTable'
 import useApiQuery from '../../hooks/useApiQuery'
 import useDebounce from '../../hooks/useDebounce'
 import { listDepartments } from '../../services/departmentService'
@@ -19,8 +24,15 @@ import { formatDays } from '../../utils/formatters'
 const PAGE_SIZE = 10
 const THIS_YEAR = new Date().getFullYear()
 const YEARS = [THIS_YEAR - 1, THIS_YEAR, THIS_YEAR + 1, THIS_YEAR + 2]
-const selectClass =
-  'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/30'
+const COLUMNS = [
+  { label: 'Employee' },
+  { label: 'Leave type' },
+  { label: 'Allocated' },
+  { label: 'Used' },
+  { label: 'Pending' },
+  { label: 'Remaining' },
+  { label: 'Actions', align: 'right' },
+]
 
 function AdjustModal({ balance, onClose, onSaved }) {
   const [submitting, setSubmitting] = useState(false)
@@ -46,7 +58,7 @@ function AdjustModal({ balance, onClose, onSaved }) {
 
   return (
     <Modal open title="Adjust allocation" onClose={onClose}>
-      <p className="mb-4 text-sm text-slate-600">
+      <p className="mb-4 text-sm text-fg-2">
         {balance.employee.full_name} · {balance.leave_type.name} · {balance.year}
         <br />
         Used so far: {formatDays(balance.used_days)} day(s).
@@ -124,9 +136,9 @@ function AllocateModal({ departments, leaveTypes, employees, onClose, onSaved })
 
   return (
     <Modal open title="Allocate leave balances" onClose={onClose} size="lg">
-      <p className="mb-4 text-sm text-slate-600">
-        Creates the balances that are missing. Balances that already exist are never changed here; use
-        “Adjust” on a row for that.
+      <p className="mb-4 text-sm text-fg-2">
+        Creates the balances that are missing. Balances that already exist are never changed here; use “Adjust” on a row
+        for that.
       </p>
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -243,42 +255,32 @@ export default function LeaveBalancesPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-slate-500">Allocate leave for a year and adjust individual balances.</p>
+    <div>
+      <PageToolbar description="Allocate leave for a year and adjust individual balances.">
         <Button onClick={() => setAllocating(true)}>
-          <Plus size={16} /> Allocate balances
+          <Plus size={16} aria-hidden="true" /> Allocate balances
         </Button>
-      </div>
+      </PageToolbar>
 
-      <div className="overflow-hidden rounded-2xl bg-white shadow-sm">
-        <div className="flex flex-col gap-3 border-b border-slate-200 p-4 lg:flex-row lg:items-center">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-2.5 text-slate-400" size={18} />
-            <input
-              value={filters.search}
-              onChange={(event) => updateFilter('search', event.target.value)}
-              placeholder="Search by employee name or code..."
-              className="w-full rounded-lg border border-slate-300 py-2 pl-10 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
-            />
-          </div>
-          <select
-            value={filters.year}
-            onChange={(event) => updateFilter('year', event.target.value)}
-            className={selectClass}
-            aria-label="Filter by year"
-          >
+      <Panel padded={false} className="overflow-hidden">
+        <FilterBar>
+          <SearchInput
+            className="w-full lg:w-72"
+            placeholder="Search by employee name or code..."
+            value={filters.search}
+            onChange={(value) => updateFilter('search', value)}
+          />
+          <FilterSelect label="Filter by year" value={filters.year} onChange={(value) => updateFilter('year', value)}>
             {YEARS.map((value) => (
               <option key={value} value={value}>
                 {value}
               </option>
             ))}
-          </select>
-          <select
+          </FilterSelect>
+          <FilterSelect
+            label="Filter by department"
             value={filters.department}
-            onChange={(event) => updateFilter('department', event.target.value)}
-            className={selectClass}
-            aria-label="Filter by department"
+            onChange={(value) => updateFilter('department', value)}
           >
             <option value="">All departments</option>
             {departments.map((department) => (
@@ -286,12 +288,11 @@ export default function LeaveBalancesPage() {
                 {department.name}
               </option>
             ))}
-          </select>
-          <select
+          </FilterSelect>
+          <FilterSelect
+            label="Filter by leave type"
             value={filters.leave_type}
-            onChange={(event) => updateFilter('leave_type', event.target.value)}
-            className={selectClass}
-            aria-label="Filter by leave type"
+            onChange={(value) => updateFilter('leave_type', value)}
           >
             <option value="">All leave types</option>
             {leaveTypes.map((type) => (
@@ -299,81 +300,59 @@ export default function LeaveBalancesPage() {
                 {type.name}
               </option>
             ))}
-          </select>
-        </div>
+          </FilterSelect>
+        </FilterBar>
 
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Employee</th>
-                <th className="px-4 py-3 font-semibold">Leave type</th>
-                <th className="px-4 py-3 font-semibold">Allocated</th>
-                <th className="px-4 py-3 font-semibold">Used</th>
-                <th className="px-4 py-3 font-semibold">Pending</th>
-                <th className="px-4 py-3 font-semibold">Remaining</th>
-                <th className="px-4 py-3 text-right font-semibold">Actions</th>
-              </tr>
-            </thead>
-            <tbody className={`divide-y divide-slate-100 ${loading && rows.length ? 'opacity-60' : ''}`}>
-              {loading && rows.length === 0 && (
-                <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center text-slate-500">
-                    <Loader2 className="mr-2 inline animate-spin" size={18} /> Loading balances...
-                  </td>
-                </tr>
-              )}
-              {error && (
-                <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center">
-                    <p className="text-red-600">{error}</p>
-                    <Button variant="secondary" className="mt-3" onClick={reload}>
-                      Try again
-                    </Button>
-                  </td>
-                </tr>
-              )}
-              {!loading && !error && rows.length === 0 && (
-                <tr>
-                  <td colSpan={7}>
-                    <EmptyState
-                      icon={Scale}
-                      title="No balances found"
-                      message="Nothing is allocated for these filters yet. Use “Allocate balances” to create them."
-                    />
-                  </td>
-                </tr>
-              )}
-              {!error &&
-                rows.map((balance) => (
-                  <tr key={balance.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3">
-                      <p className="font-medium text-slate-900">{balance.employee.full_name}</p>
-                      <p className="text-xs text-slate-500">
-                        {balance.employee.employee_code} · {balance.employee.department}
-                      </p>
-                    </td>
-                    <td className="px-4 py-3 text-slate-700">
-                      {balance.leave_type.name}
-                      {!balance.leave_type.is_paid && <span className="ml-2 text-xs text-slate-500">(unpaid)</span>}
-                    </td>
-                    <td className="px-4 py-3 text-slate-700">{formatDays(balance.allocated_days)}</td>
-                    <td className="px-4 py-3 text-slate-700">{formatDays(balance.used_days)}</td>
-                    <td className="px-4 py-3 text-slate-700">{formatDays(balance.pending_days)}</td>
-                    <td className="px-4 py-3 font-medium text-slate-900">{formatDays(balance.remaining_days)}</td>
-                    <td className="px-4 py-3 text-right">
-                      <Button variant="secondary" onClick={() => setAdjusting(balance)}>
-                        <Pencil size={14} /> Adjust
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-            </tbody>
-          </table>
-        </div>
+        <ResponsiveTable columns={COLUMNS} busy={loading && rows.length > 0}>
+          {loading && rows.length === 0 && (
+            <TableStateRow colSpan={COLUMNS.length}>
+              <LoadingBlock label="Loading balances..." className="py-12" />
+            </TableStateRow>
+          )}
+          {error && (
+            <TableStateRow colSpan={COLUMNS.length}>
+              <ErrorBlock message={error} onRetry={reload} />
+            </TableStateRow>
+          )}
+          {!loading && !error && rows.length === 0 && (
+            <TableStateRow colSpan={COLUMNS.length}>
+              <EmptyState
+                icon={Scale}
+                title="No balances found"
+                message="Nothing is allocated for these filters yet. Use “Allocate balances” to create them."
+              />
+            </TableStateRow>
+          )}
+          {!error &&
+            rows.map((balance) => (
+              <TableRow key={balance.id}>
+                <TableCell label="Employee" wide>
+                  <p className="font-medium">{balance.employee.full_name}</p>
+                  <p className="text-xs text-fg-2">
+                    {balance.employee.employee_code} · {balance.employee.department}
+                  </p>
+                </TableCell>
+                <TableCell label="Leave type" wide>
+                  {balance.leave_type.name}
+                  {!balance.leave_type.is_paid && <span className="ml-2 text-xs text-fg-2">(unpaid)</span>}
+                </TableCell>
+                <TableCell label="Allocated">{formatDays(balance.allocated_days)}</TableCell>
+                <TableCell label="Used">{formatDays(balance.used_days)}</TableCell>
+                <TableCell label="Pending">{formatDays(balance.pending_days)}</TableCell>
+                <TableCell label="Remaining">
+                  <span className="font-medium">{formatDays(balance.remaining_days)}</span>
+                </TableCell>
+                <TableCell wide align="right">
+                  <Button variant="secondary" size="sm" onClick={() => setAdjusting(balance)}>
+                    <Pencil size={14} aria-hidden="true" /> Adjust
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+        </ResponsiveTable>
 
         {count > 0 && <Pagination page={page} pageSize={PAGE_SIZE} count={count} onPageChange={setPage} />}
-      </div>
+      </Panel>
 
       {adjusting && (
         <AdjustModal

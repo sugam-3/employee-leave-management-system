@@ -1,37 +1,26 @@
 import { forwardRef } from 'react'
+import { fieldClass } from './controlStyles'
+import { FieldLabel, FieldMessage } from './FieldParts'
 
 const TextAreaField = forwardRef(function TextAreaField(
   { label, error, hint, required = false, id, className = '', ...props },
   ref,
 ) {
   const inputId = id || props.name
+  const messageId = `${inputId}-message`
   return (
     <div className={className}>
-      <label htmlFor={inputId} className="mb-1.5 block text-[13px] font-medium text-slate-800">
-        {label}
-        {required && (
-          <span className="ml-0.5 text-red-600" aria-hidden="true">
-            *
-          </span>
-        )}
-      </label>
+      <FieldLabel htmlFor={inputId} label={label} required={required} />
       <textarea
         ref={ref}
         id={inputId}
         rows={3}
         aria-invalid={Boolean(error)}
-        className={`w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:ring-2 ${
-          error
-            ? 'border-red-500 focus:ring-red-500/20'
-            : 'border-slate-300 hover:border-slate-400 focus:border-primary focus:ring-primary/20'
-        }`}
+        aria-describedby={error || hint ? messageId : undefined}
+        className={fieldClass({ invalid: Boolean(error), multiline: true })}
         {...props}
       />
-      {error ? (
-        <p className="mt-1.5 text-xs text-red-700">{error}</p>
-      ) : (
-        hint && <p className="mt-1.5 text-xs text-slate-500">{hint}</p>
-      )}
+      <FieldMessage id={messageId} error={error} hint={hint} />
     </div>
   )
 })

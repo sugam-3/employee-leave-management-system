@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 const HEAD = 'px-4 py-2.5 text-left font-medium'
 const ROW = 'grid grid-cols-2 gap-x-4 gap-y-3 px-4 py-4 md:table-row md:p-0 md:hover:bg-surface-subtle'
 const CELL =
-  'block min-w-0 text-fg before:mb-0.5 before:block before:text-xs before:text-fg-2 before:content-[attr(data-label)] md:table-cell md:px-4 md:py-3 md:align-middle md:before:hidden'
+  'block min-w-0 before:mb-0.5 before:block before:text-xs before:text-fg-2 before:content-[attr(data-label)] md:table-cell md:px-4 md:py-3 md:align-middle md:before:hidden'
 
 function SortableHead({ column, ordering, onSort }) {
   const active = ordering === column.field || ordering === `-${column.field}`

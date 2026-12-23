@@ -1,29 +1,28 @@
-const STYLES = {
-  ACTIVE: { tone: 'border-green-200 bg-green-50 text-green-700', dot: 'bg-green-500' },
-  INACTIVE: { tone: 'border-slate-200 bg-slate-100 text-slate-600', dot: 'bg-slate-400' },
-  PENDING: { tone: 'border-amber-200 bg-amber-50 text-amber-800', dot: 'bg-amber-500' },
-  APPROVED: { tone: 'border-green-200 bg-green-50 text-green-700', dot: 'bg-green-500' },
-  REJECTED: { tone: 'border-red-200 bg-red-50 text-red-700', dot: 'bg-red-500' },
-  CANCELLED: { tone: 'border-slate-200 bg-slate-100 text-slate-600', dot: 'bg-slate-400' },
+const TONES = {
+  success: { tone: 'border-success-line bg-success-bg text-success-fg', dot: 'bg-success-dot' },
+  warning: { tone: 'border-warning-line bg-warning-bg text-warning-fg', dot: 'bg-warning-dot' },
+  danger: { tone: 'border-danger-line bg-danger-bg text-danger-fg', dot: 'bg-danger-dot' },
+  neutral: { tone: 'border-neutral-line bg-neutral-bg text-neutral-fg', dot: 'bg-neutral-dot' },
 }
 
-const LABELS = {
-  ACTIVE: 'Active',
-  INACTIVE: 'Inactive',
-  PENDING: 'Pending',
-  APPROVED: 'Approved',
-  REJECTED: 'Rejected',
-  CANCELLED: 'Cancelled',
+const STATUSES = {
+  ACTIVE: { label: 'Active', tone: 'success' },
+  INACTIVE: { label: 'Inactive', tone: 'neutral' },
+  PENDING: { label: 'Pending', tone: 'warning' },
+  APPROVED: { label: 'Approved', tone: 'success' },
+  REJECTED: { label: 'Rejected', tone: 'danger' },
+  CANCELLED: { label: 'Cancelled', tone: 'neutral' },
 }
 
 export default function StatusBadge({ status }) {
-  const style = STYLES[status] || STYLES.INACTIVE
+  const known = STATUSES[status]
+  const style = TONES[known ? known.tone : 'neutral']
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium ${style.tone}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} aria-hidden="true" />
-      {LABELS[status] || status}
+      {known ? known.label : status}
     </span>
   )
 }

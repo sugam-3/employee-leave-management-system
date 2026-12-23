@@ -1,6 +1,6 @@
 const VARIANTS = {
   primary: 'bg-accent text-on-accent hover:bg-accent-hover',
-  secondary: 'border border-slate-300 bg-card text-fg hover:border-slate-400 hover:bg-surface-2',
+  secondary: 'border border-line-input bg-card text-fg hover:border-fg-3 hover:bg-surface-2',
   ghost: 'text-fg-2 hover:bg-surface-2 hover:text-fg',
   danger: 'bg-danger-solid text-on-accent hover:bg-danger-fg',
 }

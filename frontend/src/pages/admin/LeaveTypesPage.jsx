@@ -1,16 +1,21 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Loader2, Pencil, Plus, Power, PowerOff, Search, Tags } from 'lucide-react'
+import { Pencil, Plus, Power, PowerOff, Tags } from 'lucide-react'
 import { toast } from 'react-toastify'
 import Button from '../../components/common/Button'
 import ConfirmDialog from '../../components/common/ConfirmDialog'
 import EmptyState from '../../components/common/EmptyState'
 import Modal from '../../components/common/Modal'
+import PageToolbar from '../../components/common/PageToolbar'
+import Panel from '../../components/common/Panel'
+import { ErrorBlock, LoadingBlock } from '../../components/common/QueryStates'
 import StatusBadge from '../../components/common/StatusBadge'
 import CheckboxField from '../../components/forms/CheckboxField'
+import { FilterBar, FilterSelect, SearchInput } from '../../components/forms/FilterControls'
 import TextAreaField from '../../components/forms/TextAreaField'
 import TextField from '../../components/forms/TextField'
 import Pagination from '../../components/tables/Pagination'
+import { ResponsiveTable, TableCell, TableRow, TableStateRow } from '../../components/tables/ResponsiveTable'
 import useApiQuery from '../../hooks/useApiQuery'
 import useDebounce from '../../hooks/useDebounce'
 import {
@@ -23,8 +28,14 @@ import { applyFieldErrors, getErrorMessage } from '../../utils/errors'
 import { formatDays } from '../../utils/formatters'
 
 const PAGE_SIZE = 10
-const selectClass =
-  'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/30'
+const COLUMNS = [
+  { label: 'Name' },
+  { label: 'Yearly allowance' },
+  { label: 'Pay' },
+  { label: 'Document' },
+  { label: 'Status' },
+  { label: 'Actions', align: 'right' },
+]
 
 function LeaveTypeModal({ leaveType, onClose, onSaved }) {
   const [submitting, setSubmitting] = useState(false)
@@ -167,119 +178,91 @@ export default function LeaveTypesPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-slate-500">The kinds of leave employees can apply for.</p>
+    <div>
+      <PageToolbar description="The kinds of leave employees can apply for.">
         <Button onClick={() => setModal({ leaveType: null })}>
-          <Plus size={16} /> New leave type
+          <Plus size={16} aria-hidden="true" /> New leave type
         </Button>
-      </div>
+      </PageToolbar>
 
-      <div className="overflow-hidden rounded-2xl bg-white shadow-sm">
-        <div className="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-2.5 text-slate-400" size={18} />
-            <input
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value)
-                setPage(1)
-              }}
-              placeholder="Search leave types..."
-              className="w-full rounded-lg border border-slate-300 py-2 pl-10 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
-            />
-          </div>
-          <select
-            value={status}
-            onChange={(event) => {
-              setStatus(event.target.value)
+      <Panel padded={false} className="overflow-hidden">
+        <FilterBar>
+          <SearchInput
+            className="w-full lg:max-w-sm"
+            placeholder="Search leave types..."
+            value={search}
+            onChange={(value) => {
+              setSearch(value)
               setPage(1)
             }}
-            className={selectClass}
-            aria-label="Filter by status"
+          />
+          <FilterSelect
+            label="Filter by status"
+            value={status}
+            onChange={(value) => {
+              setStatus(value)
+              setPage(1)
+            }}
           >
             <option value="">All statuses</option>
             <option value="true">Active</option>
             <option value="false">Inactive</option>
-          </select>
-        </div>
+          </FilterSelect>
+        </FilterBar>
 
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Name</th>
-                <th className="px-4 py-3 font-semibold">Yearly allowance</th>
-                <th className="px-4 py-3 font-semibold">Pay</th>
-                <th className="px-4 py-3 font-semibold">Document</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 text-right font-semibold">Actions</th>
-              </tr>
-            </thead>
-            <tbody className={`divide-y divide-slate-100 ${loading && rows.length ? 'opacity-60' : ''}`}>
-              {loading && rows.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="px-4 py-12 text-center text-slate-500">
-                    <Loader2 className="mr-2 inline animate-spin" size={18} /> Loading leave types...
-                  </td>
-                </tr>
-              )}
-              {error && (
-                <tr>
-                  <td colSpan={6} className="px-4 py-12 text-center">
-                    <p className="text-red-600">{error}</p>
-                    <Button variant="secondary" className="mt-3" onClick={reload}>
-                      Try again
+        <ResponsiveTable columns={COLUMNS} busy={loading && rows.length > 0}>
+          {loading && rows.length === 0 && (
+            <TableStateRow colSpan={COLUMNS.length}>
+              <LoadingBlock label="Loading leave types..." className="py-12" />
+            </TableStateRow>
+          )}
+          {error && (
+            <TableStateRow colSpan={COLUMNS.length}>
+              <ErrorBlock message={error} onRetry={reload} />
+            </TableStateRow>
+          )}
+          {!loading && !error && rows.length === 0 && (
+            <TableStateRow colSpan={COLUMNS.length}>
+              <EmptyState icon={Tags} title="No leave types found" message="Try a different search, or create a leave type." />
+            </TableStateRow>
+          )}
+          {!error &&
+            rows.map((leaveType) => (
+              <TableRow key={leaveType.id}>
+                <TableCell label="Name" wide>
+                  <p className="font-medium">{leaveType.name}</p>
+                  {leaveType.description && (
+                    <p className="text-xs text-fg-2 md:max-w-xs md:truncate">{leaveType.description}</p>
+                  )}
+                </TableCell>
+                <TableCell label="Yearly allowance">{formatDays(leaveType.annual_allowance)} days</TableCell>
+                <TableCell label="Pay">{leaveType.is_paid ? 'Paid' : 'Unpaid'}</TableCell>
+                <TableCell label="Document">{leaveType.requires_attachment ? 'Required' : 'Optional'}</TableCell>
+                <TableCell label="Status">
+                  <StatusBadge status={leaveType.is_active ? 'ACTIVE' : 'INACTIVE'} />
+                </TableCell>
+                <TableCell wide align="right">
+                  <div className="flex flex-wrap gap-2 md:justify-end">
+                    <Button variant="secondary" size="sm" onClick={() => setModal({ leaveType })}>
+                      <Pencil size={14} aria-hidden="true" /> Edit
                     </Button>
-                  </td>
-                </tr>
-              )}
-              {!loading && !error && rows.length === 0 && (
-                <tr>
-                  <td colSpan={6}>
-                    <EmptyState icon={Tags} title="No leave types found" message="Try a different search, or create a leave type." />
-                  </td>
-                </tr>
-              )}
-              {!error &&
-                rows.map((leaveType) => (
-                  <tr key={leaveType.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3">
-                      <p className="font-medium text-slate-900">{leaveType.name}</p>
-                      {leaveType.description && (
-                        <p className="max-w-xs truncate text-xs text-slate-500">{leaveType.description}</p>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-slate-700">{formatDays(leaveType.annual_allowance)} days</td>
-                    <td className="px-4 py-3 text-slate-700">{leaveType.is_paid ? 'Paid' : 'Unpaid'}</td>
-                    <td className="px-4 py-3 text-slate-700">{leaveType.requires_attachment ? 'Required' : 'Optional'}</td>
-                    <td className="px-4 py-3">
-                      <StatusBadge status={leaveType.is_active ? 'ACTIVE' : 'INACTIVE'} />
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex justify-end gap-2">
-                        <Button variant="secondary" onClick={() => setModal({ leaveType })}>
-                          <Pencil size={14} /> Edit
-                        </Button>
-                        {leaveType.is_active ? (
-                          <Button variant="secondary" onClick={() => setToDeactivate(leaveType)}>
-                            <PowerOff size={14} /> Deactivate
-                          </Button>
-                        ) : (
-                          <Button variant="secondary" onClick={() => activate(leaveType)}>
-                            <Power size={14} /> Activate
-                          </Button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-            </tbody>
-          </table>
-        </div>
+                    {leaveType.is_active ? (
+                      <Button variant="secondary" size="sm" onClick={() => setToDeactivate(leaveType)}>
+                        <PowerOff size={14} aria-hidden="true" /> Deactivate
+                      </Button>
+                    ) : (
+                      <Button variant="secondary" size="sm" onClick={() => activate(leaveType)}>
+                        <Power size={14} aria-hidden="true" /> Activate
+                      </Button>
+                    )}
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+        </ResponsiveTable>
 
         {count > 0 && <Pagination page={page} pageSize={PAGE_SIZE} count={count} onPageChange={setPage} />}
-      </div>
+      </Panel>
 
       {modal && (
         <LeaveTypeModal

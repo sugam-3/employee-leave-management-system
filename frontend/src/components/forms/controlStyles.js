@@ -1,7 +1,14 @@
-// One look for every plain control, so filters, selects and text areas match the form fields.
+// One look for every plain control, so form fields, filters, selects and text areas all match.
 const BASE =
-  'rounded-lg border border-slate-300 bg-card text-fg outline-none transition-colors hover:border-slate-400 focus:border-accent-mark focus:ring-2 focus:ring-accent-mark/25 disabled:bg-surface-2 disabled:text-fg-3'
+  'rounded-lg border bg-card text-fg outline-none transition-colors placeholder:text-fg-3 focus:ring-2 disabled:bg-surface-2 disabled:text-fg-3'
+const VALID = 'border-line-input hover:border-fg-3 focus:border-accent-mark focus:ring-accent-mark/25'
+const INVALID = 'border-danger-dot focus:ring-danger-dot/25'
 
-export const controlClass = `h-10 px-3 text-sm ${BASE}`
-export const filterControlClass = `h-9 px-3 text-[13.5px] ${BASE}`
-export const textareaClass = `px-3 py-2 text-sm ${BASE}`
+// The class list for a form field. multiline = a text area (height follows its rows).
+export function fieldClass({ invalid = false, multiline = false } = {}) {
+  return `w-full ${multiline ? 'px-3 py-2' : 'h-10 px-3'} text-sm ${BASE} ${invalid ? INVALID : VALID}`
+}
+
+export const controlClass = `h-10 px-3 text-sm ${BASE} ${VALID}`
+export const filterControlClass = `h-9 px-3 text-[13.5px] ${BASE} ${VALID}`
+export const textareaClass = `px-3 py-2 text-sm ${BASE} ${VALID}`

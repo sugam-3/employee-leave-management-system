@@ -1,14 +1,19 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Flag, Info, Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Flag, Pencil, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'react-toastify'
 import Button from '../../components/common/Button'
 import ConfirmDialog from '../../components/common/ConfirmDialog'
 import EmptyState from '../../components/common/EmptyState'
 import Modal from '../../components/common/Modal'
+import Notice from '../../components/common/Notice'
+import Panel from '../../components/common/Panel'
+import { ErrorBlock, LoadingBlock } from '../../components/common/QueryStates'
+import { filterControlClass } from '../../components/forms/controlStyles'
 import TextAreaField from '../../components/forms/TextAreaField'
 import TextField from '../../components/forms/TextField'
 import Pagination from '../../components/tables/Pagination'
+import { ResponsiveTable, TableCell, TableRow, TableStateRow } from '../../components/tables/ResponsiveTable'
 import useApiQuery from '../../hooks/useApiQuery'
 import { createHoliday, deleteHoliday, listHolidays, updateHoliday } from '../../services/calendarService'
 import { CURRENT_VIEW } from '../../utils/calendar'
@@ -17,8 +22,12 @@ import { formatDateWithWeekday } from '../../utils/formatters'
 
 const PAGE_SIZE = 12
 const YEARS = [CURRENT_VIEW.year - 1, CURRENT_VIEW.year, CURRENT_VIEW.year + 1, CURRENT_VIEW.year + 2]
-const selectClass =
-  'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/30'
+const COLUMNS = [
+  { label: 'Date' },
+  { label: 'Holiday' },
+  { label: 'Description' },
+  { label: 'Actions', align: 'right' },
+]
 
 function HolidayModal({ holiday, defaultYear, onClose, onSaved }) {
   const [submitting, setSubmitting] = useState(false)
@@ -118,9 +127,9 @@ export default function HolidaysPage() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-sm text-slate-600">
+        <div className="flex items-center gap-2 text-[13.5px] text-fg-2">
           <label htmlFor="holiday-year">Year</label>
           <select
             id="holiday-year"
@@ -129,7 +138,7 @@ export default function HolidaysPage() {
               setYear(Number(event.target.value))
               setPage(1)
             }}
-            className={selectClass}
+            className={filterControlClass}
           >
             {YEARS.map((value) => (
               <option key={value} value={value}>
@@ -139,79 +148,65 @@ export default function HolidaysPage() {
           </select>
         </div>
         <Button onClick={() => setModal({ holiday: null })}>
-          <Plus size={16} /> Add holiday
+          <Plus size={16} aria-hidden="true" /> Add holiday
         </Button>
       </div>
 
-      <div className="flex gap-2 rounded-2xl bg-blue-50 p-4 text-sm text-blue-800">
-        <Info className="mt-0.5 shrink-0" size={16} />
-        <span>
-          Holidays are not counted as leave days. They only affect <strong>new</strong> leave requests: a request that
-          was already submitted keeps the number of days it had. If a holiday is added inside a pending request, the
-          employee can cancel it and submit it again.
-        </span>
-      </div>
+      <Notice>
+        Holidays are not counted as leave days. They only affect <strong>new</strong> leave requests: a request that was
+        already submitted keeps the number of days it had. If a holiday is added inside a pending request, the employee
+        can cancel it and submit it again.
+      </Notice>
 
-      <div className="overflow-hidden rounded-2xl bg-white shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[620px] text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Date</th>
-                <th className="px-4 py-3 font-semibold">Holiday</th>
-                <th className="px-4 py-3 font-semibold">Description</th>
-                <th className="px-4 py-3 text-right font-semibold">Actions</th>
-              </tr>
-            </thead>
-            <tbody className={`divide-y divide-slate-100 ${loading && rows.length ? 'opacity-60' : ''}`}>
-              {loading && rows.length === 0 && (
-                <tr>
-                  <td colSpan={4} className="px-4 py-12 text-center text-slate-500">
-                    <Loader2 className="mr-2 inline animate-spin" size={18} /> Loading holidays...
-                  </td>
-                </tr>
-              )}
-              {error && (
-                <tr>
-                  <td colSpan={4} className="px-4 py-12 text-center">
-                    <p className="text-red-600">{error}</p>
-                    <Button variant="secondary" className="mt-3" onClick={reload}>
-                      Try again
+      <Panel padded={false} className="overflow-hidden">
+        <ResponsiveTable columns={COLUMNS} busy={loading && rows.length > 0}>
+          {loading && rows.length === 0 && (
+            <TableStateRow colSpan={COLUMNS.length}>
+              <LoadingBlock label="Loading holidays..." className="py-12" />
+            </TableStateRow>
+          )}
+          {error && (
+            <TableStateRow colSpan={COLUMNS.length}>
+              <ErrorBlock message={error} onRetry={reload} />
+            </TableStateRow>
+          )}
+          {!loading && !error && rows.length === 0 && (
+            <TableStateRow colSpan={COLUMNS.length}>
+              <EmptyState
+                icon={Flag}
+                title={`No holidays in ${year}`}
+                message="Add the public holidays your organization observes."
+              />
+            </TableStateRow>
+          )}
+          {!error &&
+            rows.map((holiday) => (
+              <TableRow key={holiday.id}>
+                <TableCell label="Date" wide>
+                  {formatDateWithWeekday(holiday.date)}
+                </TableCell>
+                <TableCell label="Holiday" wide>
+                  <span className="font-medium">{holiday.name}</span>
+                </TableCell>
+                <TableCell label="Description" wide className="text-fg-2 md:max-w-xs">
+                  <span className="line-clamp-2">{holiday.description || '—'}</span>
+                </TableCell>
+                <TableCell wide align="right">
+                  <div className="flex flex-wrap gap-2 md:justify-end">
+                    <Button variant="secondary" size="sm" onClick={() => setModal({ holiday })}>
+                      <Pencil size={14} aria-hidden="true" /> Edit
                     </Button>
-                  </td>
-                </tr>
-              )}
-              {!loading && !error && rows.length === 0 && (
-                <tr>
-                  <td colSpan={4}>
-                    <EmptyState icon={Flag} title={`No holidays in ${year}`} message="Add the public holidays your organization observes." />
-                  </td>
-                </tr>
-              )}
-              {!error &&
-                rows.map((holiday) => (
-                  <tr key={holiday.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 text-slate-700">{formatDateWithWeekday(holiday.date)}</td>
-                    <td className="px-4 py-3 font-medium text-slate-900">{holiday.name}</td>
-                    <td className="max-w-xs truncate px-4 py-3 text-slate-600">{holiday.description || '—'}</td>
-                    <td className="px-4 py-3">
-                      <div className="flex justify-end gap-2">
-                        <Button variant="secondary" onClick={() => setModal({ holiday })}>
-                          <Pencil size={14} /> Edit
-                        </Button>
-                        <Button variant="secondary" onClick={() => setToDelete(holiday)}>
-                          <Trash2 size={14} /> Delete
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-            </tbody>
-          </table>
-        </div>
+                    <Button variant="secondary" size="sm" onClick={() => setToDelete(holiday)}>
+                      <Trash2 size={14} aria-hidden="true" /> Delete
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+        </ResponsiveTable>
 
         {count > 0 && <Pagination page={page} pageSize={PAGE_SIZE} count={count} onPageChange={setPage} />}
-      </div>
+      </Panel>
 
       {modal && (
         <HolidayModal

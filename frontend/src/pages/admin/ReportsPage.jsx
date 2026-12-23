@@ -1,20 +1,12 @@
 import { useState } from 'react'
-import {
-  AlertTriangle,
-  Building2,
-  CalendarCheck2,
-  CheckCircle2,
-  ClipboardList,
-  Clock,
-  Download,
-  Plane,
-  Users,
-  XCircle,
-} from 'lucide-react'
+import { Download } from 'lucide-react'
 import { toast } from 'react-toastify'
 import Button from '../../components/common/Button'
+import Notice from '../../components/common/Notice'
+import Panel from '../../components/common/Panel'
 import OnLeaveList from '../../components/dashboard/OnLeaveList'
 import StatCard from '../../components/dashboard/StatCard'
+import { controlClass } from '../../components/forms/controlStyles'
 import ChartCard from '../../components/reports/ChartCard'
 import DepartmentChart from '../../components/reports/DepartmentChart'
 import LeaveTypeChart from '../../components/reports/LeaveTypeChart'
@@ -39,12 +31,11 @@ const LAST_YEAR = { start_date: `${YEAR - 1}-01-01`, end_date: `${YEAR - 1}-12-3
 const DEFAULT_FILTERS = { ...THIS_YEAR, department: '', leave_type: '', status: '' }
 
 const STATUS_LABELS = { '': 'approved', PENDING: 'pending', REJECTED: 'rejected', CANCELLED: 'cancelled' }
-const inputClass =
-  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/30'
+const INPUT = `${controlClass} w-full`
 
 function Field({ label, children }) {
   return (
-    <label className="block text-xs font-medium text-slate-600">
+    <label className="block text-[13px] font-medium text-fg-2">
       {label}
       <div className="mt-1">{children}</div>
     </label>
@@ -84,15 +75,14 @@ export default function ReportsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Filters */}
-      <section className="rounded-2xl bg-white p-5 shadow-sm">
+      <Panel>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <Field label="Start date">
             <input
               type="date"
               value={filters.start_date}
               onChange={(event) => update('start_date', event.target.value)}
-              className={inputClass}
+              className={INPUT}
             />
           </Field>
           <Field label="End date">
@@ -101,11 +91,11 @@ export default function ReportsPage() {
               value={filters.end_date}
               min={filters.start_date || undefined}
               onChange={(event) => update('end_date', event.target.value)}
-              className={inputClass}
+              className={INPUT}
             />
           </Field>
           <Field label="Department">
-            <select value={filters.department} onChange={(event) => update('department', event.target.value)} className={inputClass}>
+            <select value={filters.department} onChange={(event) => update('department', event.target.value)} className={INPUT}>
               <option value="">All departments</option>
               {(departmentData?.results ?? []).map((department) => (
                 <option key={department.id} value={department.id}>
@@ -115,7 +105,7 @@ export default function ReportsPage() {
             </select>
           </Field>
           <Field label="Leave type">
-            <select value={filters.leave_type} onChange={(event) => update('leave_type', event.target.value)} className={inputClass}>
+            <select value={filters.leave_type} onChange={(event) => update('leave_type', event.target.value)} className={INPUT}>
               <option value="">All leave types</option>
               {(typeData?.results ?? []).map((type) => (
                 <option key={type.id} value={type.id}>
@@ -125,7 +115,7 @@ export default function ReportsPage() {
             </select>
           </Field>
           <Field label="Application status">
-            <select value={filters.status} onChange={(event) => update('status', event.target.value)} className={inputClass}>
+            <select value={filters.status} onChange={(event) => update('status', event.target.value)} className={INPUT}>
               <option value="">Approved (default)</option>
               <option value="PENDING">Pending</option>
               <option value="REJECTED">Rejected</option>
@@ -135,49 +125,41 @@ export default function ReportsPage() {
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <Button variant="secondary" onClick={() => setFilters((current) => ({ ...current, ...THIS_YEAR }))}>
+          <Button variant="secondary" size="sm" onClick={() => setFilters((current) => ({ ...current, ...THIS_YEAR }))}>
             This year
           </Button>
-          <Button variant="secondary" onClick={() => setFilters((current) => ({ ...current, ...LAST_YEAR }))}>
+          <Button variant="secondary" size="sm" onClick={() => setFilters((current) => ({ ...current, ...LAST_YEAR }))}>
             Last year
           </Button>
-          <Button variant="secondary" onClick={() => setFilters(DEFAULT_FILTERS)}>
+          <Button variant="ghost" size="sm" onClick={() => setFilters(DEFAULT_FILTERS)}>
             Reset filters
           </Button>
           <Button onClick={handleDownload} loading={downloading} className="sm:ml-auto">
-            <Download size={16} /> Download CSV
+            <Download size={16} aria-hidden="true" /> Download CSV
           </Button>
         </div>
-      </section>
+      </Panel>
 
-      {filterError && (
-        <div className="flex gap-2 rounded-2xl bg-red-50 p-4 text-sm text-red-700">
-          <AlertTriangle className="mt-0.5 shrink-0" size={16} />
-          <span>{filterError}</span>
-        </div>
-      )}
+      {filterError && <Notice tone="danger">{filterError}</Notice>}
 
-      {/* Summary numbers */}
       <section>
-        <h3 className="mb-3 font-semibold text-slate-900">Summary</h3>
+        <h2 className="mb-3 text-[15px] font-semibold text-fg">Summary</h2>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard icon={Users} label="Total employees" value={totals?.employees ?? '—'} hint="active accounts" />
-          <StatCard icon={Building2} label="Total departments" value={totals?.departments ?? '—'} hint="active" tone="slate" />
-          <StatCard icon={ClipboardList} label="Applications in period" value={totals?.applications ?? '—'} hint="every status" tone="slate" />
-          <StatCard icon={Clock} label="Pending" value={totals?.pending ?? '—'} tone="amber" />
-          <StatCard icon={CheckCircle2} label="Approved" value={totals?.approved ?? '—'} tone="green" />
-          <StatCard icon={XCircle} label="Rejected" value={totals?.rejected ?? '—'} tone="red" />
+          <StatCard label="Total employees" value={totals?.employees ?? '—'} hint="active accounts" />
+          <StatCard label="Total departments" value={totals?.departments ?? '—'} hint="active" tone="slate" />
+          <StatCard label="Applications in period" value={totals?.applications ?? '—'} hint="every status" tone="slate" />
+          <StatCard label="Pending" value={totals?.pending ?? '—'} tone="amber" />
+          <StatCard label="Approved" value={totals?.approved ?? '—'} tone="green" />
+          <StatCard label="Rejected" value={totals?.rejected ?? '—'} tone="red" />
           <StatCard
-            icon={CalendarCheck2}
             label="Approved leave days"
             value={totals ? formatDays(totals.approved_days) : '—'}
             hint="in the period"
           />
-          <StatCard icon={Plane} label="Employees on leave" value={totals?.on_leave_today ?? '—'} hint="today" tone="slate" />
+          <StatCard label="Employees on leave" value={totals?.on_leave_today ?? '—'} hint="today" tone="slate" />
         </div>
       </section>
 
-      {/* Charts */}
       <div className="grid gap-6 lg:grid-cols-2">
         <ChartCard
           className="lg:col-span-2"
@@ -224,15 +206,23 @@ export default function ReportsPage() {
 
       {overview.data && <OnLeaveList items={overview.data.on_leave_today} count={overview.data.totals.on_leave_today} />}
 
-      <section className="rounded-2xl bg-slate-100 p-5 text-sm text-slate-600">
-        <h3 className="mb-2 font-semibold text-slate-800">How to read these numbers</h3>
-        <ul className="list-disc space-y-1 pl-5">
-          <li>A request is counted in the period of its <strong>first day</strong>. A request from 30 March to 2 April counts entirely in March.</li>
-          <li>Charts show <strong>approved</strong> leave unless you pick another status. The summary cards count every status.</li>
+      <Panel title="How to read these numbers">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-fg-2">
+          <li>
+            A request is counted in the period of its <strong>first day</strong>. A request from 30 March to 2 April
+            counts entirely in March.
+          </li>
+          <li>
+            Charts show <strong>approved</strong> leave unless you pick another status. The summary cards count every
+            status.
+          </li>
           <li>Days are working days: weekly days off and public holidays are not counted.</li>
-          <li>The CSV contains the requests that match your filters (every status unless you choose one). Leave reasons are never exported.</li>
+          <li>
+            The CSV contains the requests that match your filters (every status unless you choose one). Leave reasons
+            are never exported.
+          </li>
         </ul>
-      </section>
+      </Panel>
     </div>
   )
 }
