@@ -125,3 +125,5 @@ for (const rule of REPORT_ONLY) {
   console.log(`\n  ${rule.name}: ${hits.length} place(s). ${rule.note}`)
   hits.forEach((hit) => console.log(`    ${hit.file}:${hit.line}  ${hit.text}`))
 }
+// `--check` makes the script fail (exit code 1) if anything old is found, so it can run in CI
+if (process.argv.includes('--check') && (totalFixed > 0 || report.size > 0)) process.exit(1)

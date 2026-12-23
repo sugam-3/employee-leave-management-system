@@ -151,7 +151,6 @@
    ================================================================== */
 @theme {
   --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   /* ----- New names, for new code ----- */
   --color-surface: var(--bg);
@@ -208,77 +207,7 @@
   --color-data-7: var(--data-7); --color-data-7-soft: var(--data-7-soft); --color-data-7-ink: var(--data-7-ink); --color-data-7-line: var(--data-7-line);
   --color-data-8: var(--data-8); --color-data-8-soft: var(--data-8-soft); --color-data-8-ink: var(--data-8-ink); --color-data-8-line: var(--data-8-line);
 
-  /* ----- Bridge: old class names keep working and now follow the theme ----- */
-  --color-white: var(--card); /* bg-white = card. text-white = card colour, which is a correct label on orange fills in both themes */
-  --color-primary: var(--accent-ink);
-  --color-primary-dark: var(--accent-hover);
-
-  --color-slate-50: var(--surface-subtle);
-  --color-slate-100: var(--surface-2);
-  --color-slate-200: var(--line);
-  --color-slate-300: var(--line-input);
-  --color-slate-400: var(--fg-3);
-  --color-slate-500: var(--fg-2);
-  --color-slate-600: var(--fg-2);
-  --color-slate-700: var(--fg);
-  --color-slate-800: var(--fg);
-  --color-slate-900: var(--fg);
-  --color-slate-950: var(--fg);
-
-  /* Old "blue" info boxes become quiet neutral panels */
-  --color-blue-50: var(--surface-2);
-  --color-blue-100: var(--surface-2);
-  --color-blue-200: var(--line);
-  --color-blue-300: var(--line);
-  --color-blue-400: var(--fg-3);
-  --color-blue-500: var(--fg-3);
-  --color-blue-600: var(--fg-2);
-  --color-blue-700: var(--fg);
-  --color-blue-800: var(--fg);
-  --color-blue-900: var(--fg);
-
-  --color-green-50: var(--success-bg);
-  --color-green-100: var(--success-bg);
-  --color-green-200: var(--success-line);
-  --color-green-300: var(--success-line);
-  --color-green-500: var(--success-dot);
-  --color-green-600: var(--success-solid);
-  --color-green-700: var(--success-fg);
-  --color-green-800: var(--success-fg);
-
-  --color-amber-50: var(--warning-bg);
-  --color-amber-100: var(--warning-bg);
-  --color-amber-200: var(--warning-line);
-  --color-amber-300: var(--warning-line);
-  --color-amber-500: var(--warning-dot);
-  --color-amber-600: var(--warning-solid);
-  --color-amber-700: var(--warning-fg);
-  --color-amber-800: var(--warning-fg);
-  --color-amber-900: var(--warning-fg);
-
-  --color-red-50: var(--danger-bg);
-  --color-red-100: var(--danger-bg);
-  --color-red-200: var(--danger-line);
-  --color-red-300: var(--danger-line);
-  --color-red-400: var(--danger-dot);
-  --color-red-500: var(--danger-dot);
-  --color-red-600: var(--danger-solid);
-  --color-red-700: var(--danger-fg);
-  --color-red-800: var(--danger-fg);
-
-  /* Radii by role: controls 6px, panels 8px */
-  --radius-sm: 0.1875rem;
-  --radius-md: 0.25rem;
-  --radius-lg: 0.375rem;
-  --radius-xl: 0.5rem;
-  --radius-2xl: 0.5rem;
-  --radius-3xl: 0.625rem;
-
-  /* Shadows: panels sit flat on a hairline; only floating things (menus, dialogs) lift */
-  --shadow-sm: 0 0 0 1px var(--line);
-  --shadow-md: 0 1px 2px var(--shadow-ink-1), 0 6px 16px var(--shadow-ink-2);
-  --shadow-lg: 0 10px 28px var(--shadow-ink-2);
-  --shadow-xl: 0 18px 44px var(--shadow-ink-2);
+--color-red-800: var(--danger-fg);
 }
 
 /* ==================================================================
