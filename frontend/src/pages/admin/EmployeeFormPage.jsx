@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Copy, Loader2, RefreshCw, UserCheck, UserX } from 'lucide-react'
+import { ArrowLeft, Copy, RefreshCw, UserCheck, UserX } from 'lucide-react'
 import { toast } from 'react-toastify'
 import Button from '../../components/common/Button'
+import { buttonClass } from '../../components/common/buttonStyles'
 import ConfirmDialog from '../../components/common/ConfirmDialog'
 import EmptyState from '../../components/common/EmptyState'
+import Notice from '../../components/common/Notice'
+import Panel from '../../components/common/Panel'
+import { LoadingBlock } from '../../components/common/QueryStates'
 import StatusBadge from '../../components/common/StatusBadge'
 import SelectField from '../../components/forms/SelectField'
 import TextField from '../../components/forms/TextField'
@@ -195,180 +199,176 @@ export default function EmployeeFormPage() {
     }
   }
 
-  if (!data && loading) {
-    return (
-      <div className="flex items-center justify-center py-20 text-slate-500">
-        <Loader2 className="mr-2 animate-spin" size={20} /> Loading...
-      </div>
-    )
-  }
+  if (!data && loading) return <LoadingBlock label="Loading..." className="py-20" />
 
   if (!data && loadError) {
     return (
-      <div className="rounded-2xl bg-white shadow-sm">
+      <Panel padded={false}>
         <EmptyState title="Could not open this page" message={loadError}>
-          <Link to="/admin/employees">
-            <Button variant="secondary">Back to employees</Button>
+          <Link to="/admin/employees" className={buttonClass({ variant: 'secondary' })}>
+            Back to employees
           </Link>
         </EmptyState>
-      </div>
+      </Panel>
     )
   }
 
   return (
-    <div className="mx-auto max-w-4xl">
-      <Link
-        to="/admin/employees"
-        className="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-primary"
-      >
-        <ArrowLeft size={16} /> Back to employees
+    <div className="mx-auto max-w-3xl">
+      <Link to="/admin/employees" className="mb-4 inline-flex items-center gap-1 text-[13px] text-fg-2 hover:text-fg">
+        <ArrowLeft size={15} aria-hidden="true" /> Back to employees
       </Link>
 
-      <div className="rounded-2xl bg-white p-6 shadow-sm">
-        <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-semibold text-slate-900">
-              {isEdit ? employee.full_name : 'Add a new employee'}
-            </h2>
-            <p className="text-sm text-slate-500">
-              {isEdit
-                ? `${employee.employee_code} · ${employee.email}`
-                : 'Creates the login account and the work profile together.'}
-            </p>
-          </div>
-          {isEdit && (
-            <div className="flex items-center gap-3">
-              <StatusBadge status={employee.is_active ? 'ACTIVE' : 'INACTIVE'} />
-              {!isSelf &&
-                (employee.is_active ? (
-                  <Button variant="danger" onClick={() => setConfirmOpen(true)}>
-                    <UserX size={16} /> Deactivate
-                  </Button>
-                ) : (
-                  <Button variant="secondary" onClick={handleReactivate} loading={statusBusy}>
-                    <UserCheck size={16} /> Reactivate
-                  </Button>
-                ))}
-            </div>
-          )}
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-semibold text-fg">{isEdit ? employee.full_name : 'Add a new employee'}</h2>
+          <p className="text-sm text-fg-2">
+            {isEdit
+              ? `${employee.employee_code} · ${employee.email}`
+              : 'Creates the login account and the work profile together.'}
+          </p>
         </div>
-
-        <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-4 md:grid-cols-2">
-          <TextField
-            label="Email"
-            type="email"
-            autoComplete="off"
-            required
-            error={errors.email?.message}
-            {...register('email', {
-              required: 'Email is required',
-              pattern: { value: /^\S+@\S+\.\S+$/, message: 'Enter a valid email address' },
-            })}
-          />
-
-          <SelectField
-            label="Role"
-            required
-            disabled={isSelf}
-            hint={isSelf ? 'You cannot change your own role.' : undefined}
-            error={errors.role?.message}
-            {...register('role', {
-              required: 'Role is required',
-              onChange: (event) => {
-                if (event.target.value !== 'EMPLOYEE') setValue('manager', '')
-              },
-            })}
-          >
-            {Object.entries(ROLE_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </SelectField>
-
-          {!isEdit && (
-            <div className="flex items-start gap-2 md:col-span-2">
-              <TextField
-                className="flex-1"
-                label="Initial password"
-                type="text"
-                autoComplete="off"
-                required
-                hint="Share this with the employee securely. They can change it after signing in."
-                error={errors.password?.message}
-                {...register('password', {
-                  required: 'A password is required',
-                  minLength: { value: 8, message: 'Use at least 8 characters' },
-                })}
-              />
-              <div className="mt-6 flex gap-2">
-                <Button variant="secondary" onClick={generate}>
-                  <RefreshCw size={14} /> Generate
+        {isEdit && (
+          <div className="flex items-center gap-3">
+            <StatusBadge status={employee.is_active ? 'ACTIVE' : 'INACTIVE'} />
+            {!isSelf &&
+              (employee.is_active ? (
+                <Button variant="danger" onClick={() => setConfirmOpen(true)}>
+                  <UserX size={16} aria-hidden="true" /> Deactivate
                 </Button>
-                <Button variant="secondary" onClick={copyPassword} disabled={!passwordValue}>
-                  <Copy size={14} /> Copy
+              ) : (
+                <Button variant="secondary" onClick={handleReactivate} loading={statusBusy}>
+                  <UserCheck size={16} aria-hidden="true" /> Reactivate
                 </Button>
+              ))}
+          </div>
+        )}
+      </div>
+
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
+        <Panel title="Account" description="How this person signs in, and what they are allowed to do.">
+          <div className="grid gap-4 md:grid-cols-2">
+            <TextField
+              label="Email"
+              type="email"
+              autoComplete="off"
+              required
+              error={errors.email?.message}
+              {...register('email', {
+                required: 'Email is required',
+                pattern: { value: /^\S+@\S+\.\S+$/, message: 'Enter a valid email address' },
+              })}
+            />
+
+            <SelectField
+              label="Role"
+              required
+              disabled={isSelf}
+              hint={isSelf ? 'You cannot change your own role.' : undefined}
+              error={errors.role?.message}
+              {...register('role', {
+                required: 'Role is required',
+                onChange: (event) => {
+                  if (event.target.value !== 'EMPLOYEE') setValue('manager', '')
+                },
+              })}
+            >
+              {Object.entries(ROLE_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </SelectField>
+
+            {!isEdit && (
+              <div className="flex items-start gap-2 md:col-span-2">
+                <TextField
+                  className="flex-1"
+                  label="Initial password"
+                  type="text"
+                  autoComplete="off"
+                  required
+                  hint="Share this with the employee securely. They can change it after signing in."
+                  error={errors.password?.message}
+                  {...register('password', {
+                    required: 'A password is required',
+                    minLength: { value: 8, message: 'Use at least 8 characters' },
+                  })}
+                />
+                <div className="mt-6 flex gap-2">
+                  <Button variant="secondary" onClick={generate}>
+                    <RefreshCw size={14} aria-hidden="true" /> Generate
+                  </Button>
+                  <Button variant="secondary" onClick={copyPassword} disabled={!passwordValue}>
+                    <Copy size={14} aria-hidden="true" /> Copy
+                  </Button>
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
+        </Panel>
 
-          <TextField
-            label="Employee code"
-            required
-            hint="For example EMP015. Must be unique."
-            error={errors.employee_code?.message}
-            {...register('employee_code', {
-              required: 'Employee code is required',
-              pattern: { value: /^[A-Za-z0-9-]{2,20}$/, message: 'Use 2-20 letters, numbers or hyphens' },
-            })}
-          />
-          <TextField
-            label="Full name"
-            required
-            error={errors.full_name?.message}
-            {...register('full_name', { required: 'Full name is required' })}
-          />
-          <TextField
-            label="Phone"
-            type="tel"
-            error={errors.phone?.message}
-            {...register('phone', {
-              pattern: { value: /^[0-9+()\-\s]{6,20}$/, message: 'Enter a valid phone number' },
-            })}
-          />
-          <TextField
-            label="Job title"
-            required
-            error={errors.job_title?.message}
-            {...register('job_title', { required: 'Job title is required' })}
-          />
+        <Panel title="Work profile">
+          <div className="grid gap-4 md:grid-cols-2">
+            <TextField
+              label="Employee code"
+              required
+              hint="For example EMP015. Must be unique."
+              error={errors.employee_code?.message}
+              {...register('employee_code', {
+                required: 'Employee code is required',
+                pattern: { value: /^[A-Za-z0-9-]{2,20}$/, message: 'Use 2-20 letters, numbers or hyphens' },
+              })}
+            />
+            <TextField
+              label="Full name"
+              required
+              error={errors.full_name?.message}
+              {...register('full_name', { required: 'Full name is required' })}
+            />
+            <TextField
+              label="Phone"
+              type="tel"
+              error={errors.phone?.message}
+              {...register('phone', {
+                pattern: { value: /^[0-9+()\-\s]{6,20}$/, message: 'Enter a valid phone number' },
+              })}
+            />
+            <TextField
+              label="Job title"
+              required
+              error={errors.job_title?.message}
+              {...register('job_title', { required: 'Job title is required' })}
+            />
 
-          <SelectField
-            label="Department"
-            required
-            error={errors.department?.message}
-            {...register('department', { required: 'Select a department' })}
-          >
-            <option value="">Select a department</option>
-            {departmentOptions.map((department) => (
-              <option key={department.id} value={department.id}>
-                {department.name}
-                {department.is_active ? '' : ' (inactive)'}
-              </option>
-            ))}
-          </SelectField>
+            <SelectField
+              label="Department"
+              required
+              error={errors.department?.message}
+              {...register('department', { required: 'Select a department' })}
+            >
+              <option value="">Select a department</option>
+              {departmentOptions.map((department) => (
+                <option key={department.id} value={department.id}>
+                  {department.name}
+                  {department.is_active ? '' : ' (inactive)'}
+                </option>
+              ))}
+            </SelectField>
 
-          <TextField
-            label="Hire date"
-            type="date"
-            required
-            error={errors.hire_date?.message}
-            {...register('hire_date', { required: 'Hire date is required' })}
-          />
+            <TextField
+              label="Hire date"
+              type="date"
+              required
+              error={errors.hire_date?.message}
+              {...register('hire_date', { required: 'Hire date is required' })}
+            />
+          </div>
+        </Panel>
 
+        <Panel title="Reporting">
           {role === 'EMPLOYEE' ? (
             <SelectField
-              className="md:col-span-2"
               label="Reporting manager"
               hint="Leave requests go to this manager. Employees cannot apply for leave until one is assigned."
               error={errors.manager?.message}
@@ -382,22 +382,21 @@ export default function EmployeeFormPage() {
               ))}
             </SelectField>
           ) : (
-            <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-600 md:col-span-2">
-              Managers and HR administrators do not have a reporting manager. Their leave requests are
-              reviewed by HR.
-            </p>
+            <Notice>
+              Managers and HR administrators do not have a reporting manager. Their leave requests are reviewed by HR.
+            </Notice>
           )}
+        </Panel>
 
-          <div className="flex gap-3 md:col-span-2">
-            <Button type="submit" loading={submitting}>
-              {isEdit ? 'Save changes' : 'Create employee'}
-            </Button>
-            <Button variant="secondary" onClick={() => navigate('/admin/employees')} disabled={submitting}>
-              {isEdit ? 'Back' : 'Cancel'}
-            </Button>
-          </div>
-        </form>
-      </div>
+        <div className="flex gap-3">
+          <Button type="submit" loading={submitting}>
+            {isEdit ? 'Save changes' : 'Create employee'}
+          </Button>
+          <Button variant="secondary" onClick={() => navigate('/admin/employees')} disabled={submitting}>
+            {isEdit ? 'Back' : 'Cancel'}
+          </Button>
+        </div>
+      </form>
 
       <ConfirmDialog
         open={confirmOpen}

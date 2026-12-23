@@ -1,12 +1,18 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowDown, ArrowUp, ArrowUpDown, Loader2, Plus, Search, UserCheck, UserX, Users } from 'lucide-react'
+import { Plus, UserCheck, UserX, Users } from 'lucide-react'
 import { toast } from 'react-toastify'
 import Button from '../../components/common/Button'
+import { buttonClass } from '../../components/common/buttonStyles'
 import ConfirmDialog from '../../components/common/ConfirmDialog'
 import EmptyState from '../../components/common/EmptyState'
+import PageToolbar from '../../components/common/PageToolbar'
+import Panel from '../../components/common/Panel'
+import { ErrorBlock, LoadingBlock } from '../../components/common/QueryStates'
 import StatusBadge from '../../components/common/StatusBadge'
+import { FilterBar, FilterSelect, SearchInput } from '../../components/forms/FilterControls'
 import Pagination from '../../components/tables/Pagination'
+import { ResponsiveTable, TableCell, TableRow, TableStateRow } from '../../components/tables/ResponsiveTable'
 import { useAuth } from '../../context/AuthContext'
 import useApiQuery from '../../hooks/useApiQuery'
 import useDebounce from '../../hooks/useDebounce'
@@ -16,21 +22,15 @@ import { getErrorMessage } from '../../utils/errors'
 import { ROLE_LABELS } from '../../utils/roles'
 
 const PAGE_SIZE = 10
-const selectClass =
-  'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/30'
-
-function SortHeader({ label, field, ordering, onSort }) {
-  const active = ordering === field || ordering === `-${field}`
-  const Icon = !active ? ArrowUpDown : ordering.startsWith('-') ? ArrowDown : ArrowUp
-  return (
-    <th className="px-4 py-3 font-semibold">
-      <button onClick={() => onSort(field)} className="inline-flex items-center gap-1 uppercase tracking-wide">
-        {label}
-        <Icon size={14} className={active ? 'text-primary' : 'text-slate-400'} />
-      </button>
-    </th>
-  )
-}
+const COLUMNS = [
+  { label: 'Name', field: 'full_name' },
+  { label: 'Code', field: 'employee_code' },
+  { label: 'Department', field: 'department__name' },
+  { label: 'Job title' },
+  { label: 'Manager' },
+  { label: 'Status' },
+  { label: 'Actions', align: 'right' },
+]
 
 export default function EmployeesPage() {
   const { user } = useAuth()
@@ -108,32 +108,25 @@ export default function EmployeesPage() {
   const hasFilters = filters.search || filters.department || filters.status || filters.role
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-slate-500">Create accounts, assign departments and reporting managers.</p>
-        <Link to="/admin/employees/create">
-          <Button>
-            <Plus size={16} /> Add employee
-          </Button>
+    <div>
+      <PageToolbar description="Create accounts, assign departments and reporting managers.">
+        <Link to="/admin/employees/create" className={buttonClass()}>
+          <Plus size={16} aria-hidden="true" /> Add employee
         </Link>
-      </div>
+      </PageToolbar>
 
-      <div className="overflow-hidden rounded-2xl bg-white shadow-sm">
-        <div className="flex flex-col gap-3 border-b border-slate-200 p-4 lg:flex-row lg:items-center">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-2.5 text-slate-400" size={18} />
-            <input
-              value={filters.search}
-              onChange={(event) => updateFilter('search', event.target.value)}
-              placeholder="Search by name, code, email or job title..."
-              className="w-full rounded-lg border border-slate-300 py-2 pl-10 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
-            />
-          </div>
-          <select
+      <Panel padded={false} className="overflow-hidden">
+        <FilterBar>
+          <SearchInput
+            className="w-full lg:flex-1"
+            placeholder="Search by name, code, email or job title..."
+            value={filters.search}
+            onChange={(value) => updateFilter('search', value)}
+          />
+          <FilterSelect
+            label="Filter by department"
             value={filters.department}
-            onChange={(event) => updateFilter('department', event.target.value)}
-            className={selectClass}
-            aria-label="Filter by department"
+            onChange={(value) => updateFilter('department', value)}
           >
             <option value="">All departments</option>
             {departments.map((department) => (
@@ -141,128 +134,95 @@ export default function EmployeesPage() {
                 {department.name}
               </option>
             ))}
-          </select>
-          <select
-            value={filters.status}
-            onChange={(event) => updateFilter('status', event.target.value)}
-            className={selectClass}
-            aria-label="Filter by status"
-          >
+          </FilterSelect>
+          <FilterSelect label="Filter by status" value={filters.status} onChange={(value) => updateFilter('status', value)}>
             <option value="">All statuses</option>
             <option value="true">Active</option>
             <option value="false">Inactive</option>
-          </select>
-          <select
-            value={filters.role}
-            onChange={(event) => updateFilter('role', event.target.value)}
-            className={selectClass}
-            aria-label="Filter by role"
-          >
+          </FilterSelect>
+          <FilterSelect label="Filter by role" value={filters.role} onChange={(value) => updateFilter('role', value)}>
             <option value="">All roles</option>
             {Object.entries(ROLE_LABELS).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>
             ))}
-          </select>
-        </div>
+          </FilterSelect>
+        </FilterBar>
 
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] text-left text-sm">
-            <thead className="bg-slate-50 text-xs text-slate-500">
-              <tr>
-                <SortHeader label="Name" field="full_name" ordering={ordering} onSort={toggleSort} />
-                <SortHeader label="Code" field="employee_code" ordering={ordering} onSort={toggleSort} />
-                <SortHeader label="Department" field="department__name" ordering={ordering} onSort={toggleSort} />
-                <th className="px-4 py-3 font-semibold uppercase tracking-wide">Job title</th>
-                <th className="px-4 py-3 font-semibold uppercase tracking-wide">Manager</th>
-                <th className="px-4 py-3 font-semibold uppercase tracking-wide">Status</th>
-                <th className="px-4 py-3 text-right font-semibold uppercase tracking-wide">Actions</th>
-              </tr>
-            </thead>
-            <tbody className={`divide-y divide-slate-100 ${loading && rows.length ? 'opacity-60' : ''}`}>
-              {loading && rows.length === 0 && (
-                <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center text-slate-500">
-                    <Loader2 className="mr-2 inline animate-spin" size={18} /> Loading employees...
-                  </td>
-                </tr>
-              )}
-              {error && (
-                <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center">
-                    <p className="text-red-600">{error}</p>
-                    <Button variant="secondary" className="mt-3" onClick={reload}>
-                      Try again
-                    </Button>
-                  </td>
-                </tr>
-              )}
-              {!loading && !error && rows.length === 0 && (
-                <tr>
-                  <td colSpan={7}>
-                    <EmptyState
-                      icon={Users}
-                      title="No employees found"
-                      message={
-                        hasFilters
-                          ? 'No one matches the current search or filters.'
-                          : 'Add your first employee to get started.'
-                      }
-                    >
-                      {hasFilters && (
-                        <Button variant="secondary" onClick={clearFilters}>
-                          Clear filters
-                        </Button>
-                      )}
-                    </EmptyState>
-                  </td>
-                </tr>
-              )}
-              {!error &&
-                rows.map((employee) => {
-                  const isSelf = user.employee?.id === employee.id
-                  return (
-                    <tr key={employee.id} className="hover:bg-slate-50">
-                      <td className="px-4 py-3">
-                        <p className="font-medium text-slate-900">{employee.full_name}</p>
-                        <p className="text-xs text-slate-500">
-                          {employee.email} · {ROLE_LABELS[employee.role]}
-                        </p>
-                      </td>
-                      <td className="px-4 py-3 text-slate-700">{employee.employee_code}</td>
-                      <td className="px-4 py-3 text-slate-700">{employee.department.name}</td>
-                      <td className="px-4 py-3 text-slate-700">{employee.job_title}</td>
-                      <td className="px-4 py-3 text-slate-700">{employee.manager?.full_name || '—'}</td>
-                      <td className="px-4 py-3">
-                        <StatusBadge status={employee.is_active ? 'ACTIVE' : 'INACTIVE'} />
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex justify-end gap-2">
-                          <Link to={`/admin/employees/${employee.id}`}>
-                            <Button variant="secondary">View / Edit</Button>
-                          </Link>
-                          {!isSelf &&
-                            (employee.is_active ? (
-                              <Button variant="secondary" onClick={() => setToDeactivate(employee)}>
-                                <UserX size={14} /> Deactivate
-                              </Button>
-                            ) : (
-                              <Button variant="secondary" onClick={() => reactivate(employee)}>
-                                <UserCheck size={14} /> Activate
-                              </Button>
-                            ))}
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                })}
-            </tbody>
-          </table>
-        </div>
+        <ResponsiveTable columns={COLUMNS} busy={loading && rows.length > 0} ordering={ordering} onSort={toggleSort}>
+          {loading && rows.length === 0 && (
+            <TableStateRow colSpan={COLUMNS.length}>
+              <LoadingBlock label="Loading employees..." className="py-12" />
+            </TableStateRow>
+          )}
+          {error && (
+            <TableStateRow colSpan={COLUMNS.length}>
+              <ErrorBlock message={error} onRetry={reload} />
+            </TableStateRow>
+          )}
+          {!loading && !error && rows.length === 0 && (
+            <TableStateRow colSpan={COLUMNS.length}>
+              <EmptyState
+                icon={Users}
+                title="No employees found"
+                message={
+                  hasFilters ? 'No one matches the current search or filters.' : 'Add your first employee to get started.'
+                }
+              >
+                {hasFilters && (
+                  <Button variant="secondary" onClick={clearFilters}>
+                    Clear filters
+                  </Button>
+                )}
+              </EmptyState>
+            </TableStateRow>
+          )}
+          {!error &&
+            rows.map((employee) => {
+              const isSelf = user.employee?.id === employee.id
+              return (
+                <TableRow key={employee.id}>
+                  <TableCell label="Name" wide>
+                    <p className="font-medium">{employee.full_name}</p>
+                    <p className="text-xs text-fg-2">
+                      {employee.email} · {ROLE_LABELS[employee.role]}
+                    </p>
+                  </TableCell>
+                  <TableCell label="Code">{employee.employee_code}</TableCell>
+                  <TableCell label="Department">{employee.department.name}</TableCell>
+                  <TableCell label="Job title">{employee.job_title}</TableCell>
+                  <TableCell label="Manager">{employee.manager?.full_name || '—'}</TableCell>
+                  <TableCell label="Status">
+                    <StatusBadge status={employee.is_active ? 'ACTIVE' : 'INACTIVE'} />
+                  </TableCell>
+                  <TableCell wide align="right">
+                    <div className="flex flex-wrap gap-2 md:justify-end">
+                      <Link
+                        to={`/admin/employees/${employee.id}`}
+                        className={buttonClass({ variant: 'secondary', size: 'sm' })}
+                      >
+                        View / Edit
+                      </Link>
+                      {!isSelf &&
+                        (employee.is_active ? (
+                          <Button variant="secondary" size="sm" onClick={() => setToDeactivate(employee)}>
+                            <UserX size={14} aria-hidden="true" /> Deactivate
+                          </Button>
+                        ) : (
+                          <Button variant="secondary" size="sm" onClick={() => reactivate(employee)}>
+                            <UserCheck size={14} aria-hidden="true" /> Activate
+                          </Button>
+                        ))}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              )
+            })}
+        </ResponsiveTable>
 
         {count > 0 && <Pagination page={page} pageSize={PAGE_SIZE} count={count} onPageChange={setPage} />}
-      </div>
+      </Panel>
 
       <ConfirmDialog
         open={Boolean(toDeactivate)}

@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
 import { ResponsiveTable, TableCell, TableRow, TableStateRow } from './ResponsiveTable'
 
 const columns = [{ label: 'Name' }, { label: 'Code' }]
@@ -26,5 +27,23 @@ describe('ResponsiveTable', () => {
       </ResponsiveTable>,
     )
     expect(screen.getByText('Nothing here').closest('td')).toHaveAttribute('colspan', '2')
+  })
+
+  it('makes a sortable header a button that reports its field and announces the direction', async () => {
+    const onSort = vi.fn()
+    render(
+      <ResponsiveTable
+        columns={[{ label: 'Name', field: 'full_name' }, { label: 'Code' }]}
+        ordering="-full_name"
+        onSort={onSort}
+      >
+        <TableRow>
+          <TableCell label="Name">Mira Manager</TableCell>
+        </TableRow>
+      </ResponsiveTable>,
+    )
+    expect(screen.getByRole('columnheader', { name: 'Name' })).toHaveAttribute('aria-sort', 'descending')
+    await userEvent.click(screen.getByRole('button', { name: 'Name' }))
+    expect(onSort).toHaveBeenCalledWith('full_name')
   })
 })

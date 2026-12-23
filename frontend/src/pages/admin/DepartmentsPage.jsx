@@ -1,16 +1,21 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
-import { Building2, Loader2, Pencil, Plus, Power, PowerOff, Search } from 'lucide-react'
+import { Building2, Pencil, Plus, Power, PowerOff } from 'lucide-react'
 import { toast } from 'react-toastify'
 import Button from '../../components/common/Button'
 import ConfirmDialog from '../../components/common/ConfirmDialog'
 import EmptyState from '../../components/common/EmptyState'
 import Modal from '../../components/common/Modal'
+import PageToolbar from '../../components/common/PageToolbar'
+import Panel from '../../components/common/Panel'
+import { ErrorBlock, LoadingBlock } from '../../components/common/QueryStates'
 import StatusBadge from '../../components/common/StatusBadge'
+import { FilterBar, FilterSelect, SearchInput } from '../../components/forms/FilterControls'
 import TextAreaField from '../../components/forms/TextAreaField'
 import TextField from '../../components/forms/TextField'
 import Pagination from '../../components/tables/Pagination'
+import { ResponsiveTable, TableCell, TableRow, TableStateRow } from '../../components/tables/ResponsiveTable'
 import useApiQuery from '../../hooks/useApiQuery'
 import useDebounce from '../../hooks/useDebounce'
 import {
@@ -22,8 +27,13 @@ import {
 import { applyFieldErrors, getErrorMessage } from '../../utils/errors'
 
 const PAGE_SIZE = 10
-const selectClass =
-  'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/30'
+const COLUMNS = [
+  { label: 'Name' },
+  { label: 'Description' },
+  { label: 'Active employees' },
+  { label: 'Status' },
+  { label: 'Actions', align: 'right' },
+]
 
 function DepartmentModal({ department, onClose, onSaved }) {
   const [submitting, setSubmitting] = useState(false)
@@ -133,123 +143,100 @@ export default function DepartmentsPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-slate-500">Create and manage the departments employees belong to.</p>
+    <div>
+      <PageToolbar description="Create and manage the departments employees belong to.">
         <Button onClick={() => setModal({ department: null })}>
-          <Plus size={16} /> New department
+          <Plus size={16} aria-hidden="true" /> New department
         </Button>
-      </div>
+      </PageToolbar>
 
-      <div className="overflow-hidden rounded-2xl bg-white shadow-sm">
-        <div className="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-2.5 text-slate-400" size={18} />
-            <input
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value)
-                setPage(1)
-              }}
-              placeholder="Search departments..."
-              className="w-full rounded-lg border border-slate-300 py-2 pl-10 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
-            />
-          </div>
-          <select
-            value={status}
-            onChange={(event) => {
-              setStatus(event.target.value)
+      <Panel padded={false} className="overflow-hidden">
+        <FilterBar>
+          <SearchInput
+            className="w-full lg:max-w-sm"
+            placeholder="Search departments..."
+            value={search}
+            onChange={(value) => {
+              setSearch(value)
               setPage(1)
             }}
-            className={selectClass}
-            aria-label="Filter by status"
+          />
+          <FilterSelect
+            label="Filter by status"
+            value={status}
+            onChange={(value) => {
+              setStatus(value)
+              setPage(1)
+            }}
           >
             <option value="">All statuses</option>
             <option value="true">Active</option>
             <option value="false">Inactive</option>
-          </select>
-        </div>
+          </FilterSelect>
+        </FilterBar>
 
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Name</th>
-                <th className="px-4 py-3 font-semibold">Description</th>
-                <th className="px-4 py-3 font-semibold">Active employees</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 text-right font-semibold">Actions</th>
-              </tr>
-            </thead>
-            <tbody className={`divide-y divide-slate-100 ${loading && rows.length ? 'opacity-60' : ''}`}>
-              {loading && rows.length === 0 && (
-                <tr>
-                  <td colSpan={5} className="px-4 py-12 text-center text-slate-500">
-                    <Loader2 className="mr-2 inline animate-spin" size={18} /> Loading departments...
-                  </td>
-                </tr>
-              )}
-              {error && (
-                <tr>
-                  <td colSpan={5} className="px-4 py-12 text-center">
-                    <p className="text-red-600">{error}</p>
-                    <Button variant="secondary" className="mt-3" onClick={reload}>
-                      Try again
+        <ResponsiveTable columns={COLUMNS} busy={loading && rows.length > 0}>
+          {loading && rows.length === 0 && (
+            <TableStateRow colSpan={COLUMNS.length}>
+              <LoadingBlock label="Loading departments..." className="py-12" />
+            </TableStateRow>
+          )}
+          {error && (
+            <TableStateRow colSpan={COLUMNS.length}>
+              <ErrorBlock message={error} onRetry={reload} />
+            </TableStateRow>
+          )}
+          {!loading && !error && rows.length === 0 && (
+            <TableStateRow colSpan={COLUMNS.length}>
+              <EmptyState
+                icon={Building2}
+                title="No departments found"
+                message="Try a different search or filter, or create a new department."
+              />
+            </TableStateRow>
+          )}
+          {!error &&
+            rows.map((department) => (
+              <TableRow key={department.id}>
+                <TableCell label="Name" wide>
+                  <span className="font-medium">{department.name}</span>
+                </TableCell>
+                <TableCell label="Description" wide className="text-fg-2 md:max-w-xs">
+                  <span className="line-clamp-2">{department.description || '—'}</span>
+                </TableCell>
+                <TableCell label="Active employees">
+                  <Link
+                    to={`/admin/employees?department=${department.id}`}
+                    className="font-medium text-accent-ink hover:underline"
+                  >
+                    {department.employee_count}
+                  </Link>
+                </TableCell>
+                <TableCell label="Status">
+                  <StatusBadge status={department.is_active ? 'ACTIVE' : 'INACTIVE'} />
+                </TableCell>
+                <TableCell wide align="right">
+                  <div className="flex flex-wrap gap-2 md:justify-end">
+                    <Button variant="secondary" size="sm" onClick={() => setModal({ department })}>
+                      <Pencil size={14} aria-hidden="true" /> Edit
                     </Button>
-                  </td>
-                </tr>
-              )}
-              {!loading && !error && rows.length === 0 && (
-                <tr>
-                  <td colSpan={5}>
-                    <EmptyState
-                      icon={Building2}
-                      title="No departments found"
-                      message="Try a different search or filter, or create a new department."
-                    />
-                  </td>
-                </tr>
-              )}
-              {!error &&
-                rows.map((department) => (
-                  <tr key={department.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 font-medium text-slate-900">{department.name}</td>
-                    <td className="max-w-xs truncate px-4 py-3 text-slate-600">{department.description || '—'}</td>
-                    <td className="px-4 py-3">
-                      <Link
-                        to={`/admin/employees?department=${department.id}`}
-                        className="font-medium text-primary hover:underline"
-                      >
-                        {department.employee_count}
-                      </Link>
-                    </td>
-                    <td className="px-4 py-3">
-                      <StatusBadge status={department.is_active ? 'ACTIVE' : 'INACTIVE'} />
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex justify-end gap-2">
-                        <Button variant="secondary" onClick={() => setModal({ department })}>
-                          <Pencil size={14} /> Edit
-                        </Button>
-                        {department.is_active ? (
-                          <Button variant="secondary" onClick={() => setToDeactivate(department)}>
-                            <PowerOff size={14} /> Deactivate
-                          </Button>
-                        ) : (
-                          <Button variant="secondary" onClick={() => activate(department)}>
-                            <Power size={14} /> Activate
-                          </Button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-            </tbody>
-          </table>
-        </div>
+                    {department.is_active ? (
+                      <Button variant="secondary" size="sm" onClick={() => setToDeactivate(department)}>
+                        <PowerOff size={14} aria-hidden="true" /> Deactivate
+                      </Button>
+                    ) : (
+                      <Button variant="secondary" size="sm" onClick={() => activate(department)}>
+                        <Power size={14} aria-hidden="true" /> Activate
+                      </Button>
+                    )}
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+        </ResponsiveTable>
 
         {count > 0 && <Pagination page={page} pageSize={PAGE_SIZE} count={count} onPageChange={setPage} />}
-      </div>
+      </Panel>
 
       {modal && (
         <DepartmentModal
