@@ -8,10 +8,10 @@ function MonthlyTooltip({ active, payload }) {
   if (!active || !payload?.length) return null
   const row = payload[0].payload
   return (
-    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow">
-      <p className="font-semibold text-slate-900">{row.title}</p>
-      <p className="text-slate-600">{row.days} leave day(s)</p>
-      <p className="text-slate-600">{row.applications} request(s)</p>
+    <div className="rounded-lg border border-line bg-card px-3 py-2 text-xs shadow">
+      <p className="font-semibold text-fg">{row.title}</p>
+      <p className="text-fg-2">{row.days} leave day(s)</p>
+      <p className="text-fg-2">{row.applications} request(s)</p>
     </div>
   )
 }
@@ -31,7 +31,7 @@ export default function MonthlyChart({ months }) {
         <CartesianGrid strokeDasharray="3 3" vertical={false} />
         <XAxis dataKey="label" tick={{ fontSize: 12 }} interval={0} />
         <YAxis tick={{ fontSize: 12 }} />
-        <Tooltip content={<MonthlyTooltip />} cursor={{ fill: '#f1f5f9' }} />
+        <Tooltip content={<MonthlyTooltip />} cursor={{ fill: 'var(--surface-2)' }} />
         <Bar dataKey="days" name="Leave days" fill={PRIMARY_COLOR} radius={[4, 4, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>

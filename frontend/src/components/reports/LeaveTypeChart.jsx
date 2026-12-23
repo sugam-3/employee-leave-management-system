@@ -6,10 +6,10 @@ function TypeTooltip({ active, payload }) {
   if (!active || !payload?.length) return null
   const row = payload[0].payload
   return (
-    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow">
-      <p className="font-semibold text-slate-900">{row.name}</p>
-      <p className="text-slate-600">{row.value} leave day(s), {row.share}% of the total</p>
-      <p className="text-slate-600">{row.applications} request(s)</p>
+    <div className="rounded-lg border border-line bg-card px-3 py-2 text-xs shadow">
+      <p className="font-semibold text-fg">{row.name}</p>
+      <p className="text-fg-2">{row.value} leave day(s), {row.share}% of the total</p>
+      <p className="text-fg-2">{row.applications} request(s)</p>
     </div>
   )
 }
@@ -43,11 +43,11 @@ export default function LeaveTypeChart({ leaveTypes }) {
       <ul className="w-full space-y-2 text-sm sm:w-1/2">
         {rows.map((row) => (
           <li key={row.id} className="flex items-center justify-between gap-3">
-            <span className="flex items-center gap-2 text-slate-700">
+            <span className="flex items-center gap-2 text-fg">
               <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: hexFor(row.id) }} />
               {row.name}
             </span>
-            <span className="text-slate-500">
+            <span className="text-fg-2">
               {formatDays(row.value)} days · {row.share}%
             </span>
           </li>
