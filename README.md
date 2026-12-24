@@ -53,6 +53,21 @@ production-like setup, tests inside containers) are in [docs/docker-guide.md](do
 - Approval and balance changes run in one database transaction, so a balance can never be deducted twice
 - A complete audit trail of every submission, approval, rejection and cancellation
 
+## Interface
+
+A calm, graphite-and-ivory interface with a burnt-orange accent, in a **light and a dark theme** (the toggle is in
+the top bar and on the sign-in page; the choice is remembered). It works from phone width up, the sidebar collapses
+to an icon rail on desktop, and everything is usable by keyboard.
+
+The colours, type scale, components and the rules behind them are in [docs/design-system.md](docs/design-system.md).
+Colour contrast is checked by a test (`npm test`), and `npm run audit:classes` keeps fixed colours out of the code.
+
+| Sign in | Dashboard (dark) |
+| --- | --- |
+| ![Sign in](docs/screenshots/sign-in-light.png) | ![HR dashboard](docs/screenshots/hr-dashboard-dark.png) |
+| Apply for leave | Review a request |
+| ![Apply for leave](docs/screenshots/apply-light.png) | ![Review screen](docs/screenshots/review-light.png) |
+
 ## Tech stack
 
 | Layer | Technology |

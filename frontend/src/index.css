@@ -29,10 +29,11 @@
   --surface-2: #eee6da;
   --surface-subtle: #f9f4eb;
   --fg: var(--brand-graphite);
-  --fg-2: #716a60;
-  --fg-3: #948b80; /* placeholders and disabled only: 3.3:1 */
+  --fg-2: #6a6358;
+  --fg-3: #948b80; /* icons and decoration, never text */
+  --placeholder: #766d62;
   --line: #e4dace;
-  --line-input: #a89f91;
+  --line-input: #968d80;
 
   --accent: #b85d38; /* button fill; label is --on-accent */
   --accent-hover: #a64f30;
@@ -60,7 +61,7 @@
   --warning-bg: #f7ecd2;
   --warning-fg: #8a5a12;
   --warning-line: #e6cf99;
-  --warning-dot: #c08a2b;
+  --warning-dot: #b98327;
   --warning-solid: #a8741b;
   --danger-bg: #f8e3de;
   --danger-fg: #9b3b2c;
@@ -75,7 +76,7 @@
   /* Data colours for calendar and charts: solid / soft background / text / border */
   --data-1: #4f6d8f; --data-1-soft: #e6ecf2; --data-1-ink: #2f4a68; --data-1-line: #bdcbda;
   --data-2: #5e8a6b; --data-2-soft: #e5efe8; --data-2-ink: #2f5a3f; --data-2-line: #bbd3c2;
-  --data-3: #b88a2e; --data-3-soft: #f5ecd6; --data-3-ink: #7a5a12; --data-3-line: #e3ce96;
+  --data-3: #b08428; --data-3-soft: #f5ecd6; --data-3-ink: #7a5a12; --data-3-line: #e3ce96;
   --data-4: #8a5a7a; --data-4-soft: #f0e4ec; --data-4-ink: #5e3752; --data-4-line: #d5b9cb;
   --data-5: #3e8a8a; --data-5-soft: #e1f0ef; --data-5-ink: #1f5b5b; --data-5-line: #afd3d2;
   --data-6: #b5605a; --data-6-soft: #f6e4e2; --data-6-ink: #7c3a35; --data-6-line: #e1b5b1;
@@ -94,8 +95,9 @@
   --fg: var(--brand-ivory);
   --fg-2: #c5bbae;
   --fg-3: #968b7f;
+  --placeholder: #968b7f;
   --line: #403a34;
-  --line-input: #6b6359;
+  --line-input: #766d62;
 
   --accent: #d17a53;
   --accent-hover: #e08a64;
@@ -160,6 +162,7 @@
   --color-fg: var(--fg);
   --color-fg-2: var(--fg-2);
   --color-fg-3: var(--fg-3);
+  --color-placeholder: var(--placeholder);
   --color-line: var(--line);
   --color-line-input: var(--line-input);
   --color-accent: var(--accent);
@@ -266,7 +269,7 @@ button:focus-visible,
 
 input::placeholder,
 textarea::placeholder {
-  color: var(--fg-3);
+  color: var(--placeholder);
 }
 
 /* ---------- Charts (Recharts draws SVG with fixed colours; these follow the theme) ---------- */

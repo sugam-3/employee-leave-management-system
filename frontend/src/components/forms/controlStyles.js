@@ -1,6 +1,6 @@
 // One look for every plain control, so form fields, filters, selects and text areas all match.
 const BASE =
-  'rounded-lg border bg-card text-fg outline-none transition-colors placeholder:text-fg-3 focus:ring-2 disabled:bg-surface-2 disabled:text-fg-3'
+  'rounded-lg border bg-card text-fg outline-none transition-colors placeholder:text-placeholder focus:ring-2 disabled:bg-surface-2 disabled:text-fg-3'
 const VALID = 'border-line-input hover:border-fg-3 focus:border-accent-mark focus:ring-accent-mark/25'
 const INVALID = 'border-danger-dot focus:ring-danger-dot/25'
 

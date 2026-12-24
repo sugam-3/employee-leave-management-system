@@ -92,7 +92,7 @@ export default function DateRangeField({ label = 'Dates', start, end, onChange, 
           error ? 'border-danger-dot!' : ''
         }`}
       >
-        <span className={text ? 'text-fg' : 'text-fg-3'}>{text || 'Select dates'}</span>
+        <span className={text ? 'text-fg' : 'text-placeholder'}>{text || 'Select dates'}</span>
         <CalendarDays size={16} strokeWidth={1.75} className="shrink-0 text-fg-3" aria-hidden="true" />
       </button>
 
