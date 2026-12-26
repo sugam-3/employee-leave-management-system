@@ -6,10 +6,14 @@ backend/.env, so they never appear in the code or on GitHub.
 See .env.example (development) and .env.production.example (production).
 """
 import os
+import sys
 from datetime import timedelta
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
+
+from config.db_url import database_from_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -25,9 +29,16 @@ def env_list(name, default=""):
     return [item.strip() for item in os.getenv(name, default).split(",") if item.strip()]
 
 
+# True while running `python manage.py test`. Tests must behave the same on every computer,
+# so the HTTPS-only production settings below are never applied to them.
+TESTING = len(sys.argv) > 1 and sys.argv[1] == "test"
+
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 DEBUG = env_bool("DJANGO_DEBUG", False)
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
+# Render tells every service its own address (for example elms-api.onrender.com) in this variable
+if os.getenv("RENDER_EXTERNAL_HOSTNAME"):
+    ALLOWED_HOSTS.append(os.environ["RENDER_EXTERNAL_HOSTNAME"])
 
 # The Django admin site is a developer tool. Keep it off in production unless you really need it.
 ENABLE_ADMIN = env_bool("ENABLE_ADMIN", DEBUG)
@@ -52,6 +63,7 @@ INSTALLED_APPS = [
     "leaves",
     "notifications",
     "reports",
+    "filestore",  # keeps uploaded files in the database when FILE_STORAGE=database
 ]
 
 MIDDLEWARE = [
@@ -89,16 +101,27 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 # ---- Database (PostgreSQL) ----
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
+# Hosted setups (Render + Neon) give ONE connection string, DATABASE_URL. Docker and local setups keep using
+# the separate DB_* variables. Tests never read DATABASE_URL, so running them can never touch a real database.
+if os.getenv("DATABASE_URL") and not TESTING:
+    _database = database_from_url(os.environ["DATABASE_URL"])
+else:
+    _database = {
         "NAME": os.environ["DB_NAME"],
         "USER": os.environ["DB_USER"],
         "PASSWORD": os.environ["DB_PASSWORD"],
         "HOST": os.getenv("DB_HOST", "localhost"),
         "PORT": os.getenv("DB_PORT", "5432"),
+    }
+    if os.getenv("DB_SSLMODE"):
+        _database["OPTIONS"] = {"sslmode": os.environ["DB_SSLMODE"]}
+
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        **_database,
         "CONN_MAX_AGE": int(os.getenv("DB_CONN_MAX_AGE", "60")),  # reuse connections for a minute
-        "CONN_HEALTH_CHECKS": True,
+        "CONN_HEALTH_CHECKS": True,  # drop a connection the database has closed (Neon sleeps when idle)
     }
 }
 
@@ -121,6 +144,24 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"  # `python manage.py collectstatic` copies files here
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"  # private uploads; never served directly (see config/urls.py)
+
+# ---- Where uploaded leave documents are kept ----
+# "filesystem": the media/ folder (local development, Docker, a server with a permanent disk).
+# "database":   inside PostgreSQL. Use this on free hosts whose disk is wiped on every restart.
+FILE_STORAGE = "filesystem" if TESTING else os.getenv("FILE_STORAGE", "filesystem")
+if FILE_STORAGE not in ("filesystem", "database"):
+    raise ImproperlyConfigured("FILE_STORAGE must be 'filesystem' or 'database'.")
+
+STORAGES = {
+    "default": {
+        "BACKEND": (
+            "filestore.storage.DatabaseStorage"
+            if FILE_STORAGE == "database"
+            else "django.core.files.storage.FileSystemStorage"
+        ),
+    },
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -177,7 +218,7 @@ AUTH_COOKIE_REFRESH = "elms_refresh"
 AUTH_COOKIE_REFRESH_PATH = "/api/v1/auth/"
 AUTH_COOKIE_SAMESITE = "Lax"
 # True in production (HTTPS only). Set AUTH_COOKIE_SECURE=False in .env for local http://localhost.
-AUTH_COOKIE_SECURE = env_bool("AUTH_COOKIE_SECURE", not DEBUG)
+AUTH_COOKIE_SECURE = False if TESTING else env_bool("AUTH_COOKIE_SECURE", not DEBUG)
 
 # ---- CORS and CSRF: which frontend addresses may call this API ----
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:5173")
@@ -186,15 +227,20 @@ CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
 CSRF_COOKIE_SECURE = AUTH_COOKIE_SECURE
 CSRF_COOKIE_SAMESITE = AUTH_COOKIE_SAMESITE
 # CSRF_COOKIE_HTTPONLY must stay False: the frontend has to read it to copy it into a header.
+# When the website and the API are on different subdomains (sugamluitel.com.np and api.sugamluitel.com.np),
+# set CSRF_COOKIE_DOMAIN=.sugamluitel.com.np so the website's JavaScript can read the cookie the API sets.
+# The login cookies stay private to the API host. Leave it unset for localhost and Docker.
+CSRF_COOKIE_DOMAIN = os.getenv("CSRF_COOKIE_DOMAIN") or None
 SESSION_COOKIE_SECURE = AUTH_COOKIE_SECURE
 
 # ---- Transport and browser security (driven by .env so development stays easy) ----
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
 X_FRAME_OPTIONS = "DENY"
-SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", not DEBUG)
+# Redirect plain http:// to https://. On by default when DEBUG is off, never during tests.
+SECURE_SSL_REDIRECT = False if TESTING else env_bool("SECURE_SSL_REDIRECT", not DEBUG)
 # Start at 0, and raise to 31536000 (one year) once you are sure HTTPS works everywhere.
-SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", "0"))
+SECURE_HSTS_SECONDS = 0 if TESTING else int(os.getenv("SECURE_HSTS_SECONDS", "0"))
 SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_HSTS_SECONDS > 0
 if env_bool("BEHIND_PROXY", False):
     # The proxy (nginx, a load balancer) terminates HTTPS and tells Django through this header
@@ -205,7 +251,10 @@ FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")
 PASSWORD_RESET_TOKEN_MINUTES = int(os.getenv("PASSWORD_RESET_TOKEN_MINUTES", "20"))
 PASSWORD_RESET_MAX_PER_HOUR = int(os.getenv("PASSWORD_RESET_MAX_PER_HOUR", "3"))
 
+# Development prints emails to the console. For production on a host that blocks SMTP (such as free Render),
+# use EMAIL_BACKEND=config.email_backend.ResendEmailBackend with RESEND_API_KEY. Otherwise use SMTP below.
 EMAIL_BACKEND = os.getenv("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
+RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
 EMAIL_HOST = os.getenv("EMAIL_HOST", "")
 EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")

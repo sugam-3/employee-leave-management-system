@@ -1,9 +1,13 @@
 import axios from 'axios'
 import { getCookie } from '../utils/cookies'
 
+// How long to wait for the server. Free hosting puts an idle server to sleep and takes about a minute to wake it,
+// so production sets VITE_API_TIMEOUT_MS=60000. Development keeps the short default.
+const timeout = Number(import.meta.env.VITE_API_TIMEOUT_MS) || 10000
+
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
-  timeout: 10000,
+  timeout,
   withCredentials: true, // lets the browser send/receive the auth cookies
   headers: { 'Content-Type': 'application/json' },
 })
