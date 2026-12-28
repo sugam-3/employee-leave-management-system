@@ -3,6 +3,7 @@ from django.contrib import admin
 from django.db import connection
 from django.http import JsonResponse
 from django.urls import include, path
+import logging
 
 
 def health(request):
@@ -12,7 +13,8 @@ def health(request):
             cursor.execute("SELECT 1")
         database = "connected"
     except Exception:
-        # Never leak the real error message to the outside world.
+        # Never show the real error to visitors, but do write it to the server log so we can fix it.
+        logging.getLogger(__name__).exception("Health check: the database is unreachable")
         database = "unavailable"
     status_code = 200 if database == "connected" else 503
     return JsonResponse({"status": "ok", "database": database}, status=status_code)
